@@ -1,52 +1,82 @@
-const express = require("express")
-const cors = require("cors")
-require("dotenv").config()
 
-const connectDB = require("./config/db")
-const expenseRoutes = require("./routes/expenseRoutes")
-const groupRoutes = require("./routes/groupRoutes")
-const memberRoutes = require("./routes/memberRoutes")
-const authRoutes = require("./routes/authRoutes")
-const protect = require("./middleware/authMiddleware")
-const settlementRoutes = require("./routes/settlementRoutes")
+const { PORT, NODE_ENV } = require("./config/env");
 
-const app = express()
+const mongoose = require("mongoose");
+const app = require("./app");
+const connectDB = require("./config/db");
 
-app.use(cors())
-app.use(express.json())
+let server;
+let isShuttingDown = false;
 
-// API routes
-app.use("/api/expenses", protect, expenseRoutes)
-app.use("/api/groups", protect, groupRoutes)
-app.use("/api/members", protect, memberRoutes)
-app.use("/api/settlements", protect, settlementRoutes)
-app.use("/api/auth", authRoutes)
+const shutdown = async (signal) => {
 
-// Health check
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "FairShare backend is running!"
-    })
-})
+    if (isShuttingDown) {
+        return;
+    }
 
-// Protected authentication test
-app.get("/api/protected-test", protect, (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Authentication successful!",
-        userId: req.user.userId
-    })
-})
+    isShuttingDown = true;
 
-const PORT = process.env.PORT || 5000
+    console.log(`${signal} received. Shutting down...`);
 
-const startServer = async () => {
-    await connectDB();
+    const timeout = setTimeout(() => {
+        console.error("Shutdown timed out");
+        process.exit(1);
+    }, 10000);
 
-    app.listen(PORT, () => {
-        console.log(`FairShare server running on port ${PORT}`)
-    });
+    try {
+        if (server) {
+            await new Promise((resolve, reject) => {
+                server.close(error => {
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve();
+                    }
+                });
+            });
+        }
+
+        await mongoose.disconnect();
+
+        console.log("MongoDB connection closed");
+        console.log("Server stopped successfully");
+
+        clearTimeout(timeout);
+        process.exit(0);
+
+    } catch (error) {
+        console.error("Shutdown error:", error.message);
+
+        clearTimeout(timeout);
+        process.exit(1);
+    }
 };
 
-startServer()
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        server = app.listen(PORT, () => {
+            console.log("------------------------------");
+            console.log("FairShare Backend v2.0.0");
+            console.log(`Environment: ${NODE_ENV}`);
+            console.log(`Port: ${PORT}`);
+            console.log(`Server: http://localhost:${PORT}`);
+            console.log("------------------------------");
+        });
+
+        server.on("error", error => {
+            console.error("Server error:", error.message);
+            process.exit(1);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+
+startServer();
