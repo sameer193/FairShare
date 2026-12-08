@@ -7,7 +7,10 @@ const AuthSession = require("../models/AuthSession");
 
 const AppError = require("../utils/AppError");
 
-const { createTokenPair } = require("../utils/tokens");
+const {
+    createTokenPair,
+    hashToken
+} = require("../utils/tokens");
 
 const {
     generateAccessToken
@@ -157,8 +160,177 @@ async function loginUser(data, userAgent) {
 }
 
 
+// Refresh an existing authentication session
+async function refreshSession(refreshToken) {
+
+    let tokenHash;
+
+    // Step 1: Validate and hash the received token
+    try {
+
+        tokenHash = hashToken(refreshToken);
+
+    } catch {
+
+        throw new AppError(
+            "Invalid or expired session.",
+            401
+        );
+    }
+
+
+    // Step 2: Perform rotation inside a database transaction
+    const result = await mongoose.connection.transaction(
+
+        async (session) => {
+
+            const now = new Date();
+
+
+            // Find the existing refresh token
+            const oldSession = await AuthSession.findOne({
+
+                refreshTokenHash: tokenHash
+
+            }).session(session);
+
+
+            // Reject missing, expired or revoked tokens
+            if (
+                !oldSession ||
+                oldSession.expiresAt <= now ||
+                oldSession.revokedAt
+            ) {
+
+                return { success: false };
+            }
+
+
+            // Step 3: Detect refresh token reuse
+            if (oldSession.usedAt) {
+
+                await AuthSession.updateMany(
+
+                    {
+                        familyId: oldSession.familyId,
+                        userId: oldSession.userId,
+                        revokedAt: null
+                    },
+
+                    {
+                        $set: {
+                            revokedAt: now
+                        }
+                    },
+
+                    { session }
+                );
+
+                return { success: false };
+            }
+
+
+            // Step 4: Verify that the user still exists
+            const user = await User.findById(
+
+                oldSession.userId
+
+            ).session(session);
+
+
+            if (!user) {
+
+                await AuthSession.updateMany(
+
+                    {
+                        familyId: oldSession.familyId,
+                        userId: oldSession.userId,
+                        revokedAt: null
+                    },
+
+                    {
+                        $set: {
+                            revokedAt: now
+                        }
+                    },
+
+                    { session }
+                );
+
+                return { success: false };
+            }
+
+
+            // Step 5: Generate replacement tokens
+            const tokenPair = createTokenPair();
+
+            const accessToken = generateAccessToken(
+
+                user._id,
+
+                oldSession.familyId
+            );
+
+
+            // Step 6: Mark the old refresh token as used
+            oldSession.usedAt = now;
+
+            await oldSession.save({ session });
+
+
+            // Step 7: Store the replacement refresh token
+            await AuthSession.create(
+
+                [
+                    {
+                        userId: oldSession.userId,
+
+                        familyId: oldSession.familyId,
+
+                        refreshTokenHash: tokenPair.tokenHash,
+
+                        expiresAt: oldSession.expiresAt,
+
+                        userAgent: oldSession.userAgent
+                    }
+                ],
+
+                { session }
+            );
+
+
+            return {
+
+                success: true,
+
+                accessToken: accessToken,
+
+                refreshToken: tokenPair.token,
+
+                expiresAt: oldSession.expiresAt,
+
+                user: getPublicUser(user)
+            };
+        }
+    );
+
+
+    // Throw only after the transaction has completed
+    if (!result.success) {
+
+        throw new AppError(
+            "Invalid or expired session.",
+            401
+        );
+    }
+
+
+    return result;
+}
+
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    refreshSession
 };
-

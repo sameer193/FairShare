@@ -84,8 +84,79 @@ async function login(req, res, next) {
     }
 }
 
+// Generate a replacement access and refresh token
+async function refresh(req, res, next) {
+
+    const cookieOptions = {
+
+        httpOnly: true,
+
+        secure: process.env.NODE_ENV === "production",
+
+        sameSite: "strict",
+
+        path: "/api/v2/auth"
+    };
+
+
+    try {
+
+        const refreshToken =
+            req.cookies?.fairshare_refresh;
+
+
+        const session = await authService.refreshSession(
+            refreshToken
+        );
+
+
+        // Replace the old refresh token cookie
+        res.cookie(
+
+            "fairshare_refresh",
+
+            session.refreshToken,
+
+            {
+                ...cookieOptions,
+                expires: session.expiresAt
+            }
+        );
+
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Session refreshed successfully.",
+
+            data: {
+
+                accessToken: session.accessToken,
+
+                user: session.user
+            }
+        });
+
+    } catch (error) {
+
+        // Remove invalid session cookies
+        if (error.statusCode === 401) {
+
+            res.clearCookie(
+
+                "fairshare_refresh",
+
+                cookieOptions
+            );
+        }
+
+        next(error);
+    }
+}
 
 module.exports = {
     register,
-    login
+    login,
+    refresh
 };
