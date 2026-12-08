@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const PORT = Number(process.env.PORT || 5000);
 const MONGO_URL = process.env.MONGO_URL;
+const MONGO_DB_NAME = process.env.MONGO_DB_NAME;
 const JWT_SECRET = process.env.JWT_SECRET;
 const NODE_ENV = process.env.NODE_ENV || "development";
 
@@ -32,6 +33,7 @@ if (NODE_ENV === "production" && CLIENT_URLS.length === 0) {
 module.exports = {
     PORT,
     MONGO_URL,
+    MONGO_DB_NAME,
     JWT_SECRET,
     NODE_ENV,
     CLIENT_URLS

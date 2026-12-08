@@ -9,20 +9,70 @@ const memberSchema = new mongoose.Schema(
             required: true
         },
 
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+
+            required: function () {
+                return this.role === "admin";
+            }
+        },
+
         name: {
             type: String,
             required: true,
             trim: true,
-            maxlength: 24
+            maxlength: 50
+        },
+
+        role: {
+            type: String,
+            enum: ["admin", "member"],
+            default: "member"
+        },
+
+        addedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+
+        joinedAt: {
+            type: Date,
+            default: Date.now
         }
     },
-    { timestamps: true }
+    {
+        timestamps: true
+    }
 );
 
-// Prevent duplicate member names within the same group.
+// Quickly retrieve members of a group.
+memberSchema.index({
+    groupId: 1
+});
+
+// Quickly retrieve groups joined by a user.
+memberSchema.index({
+    userId: 1
+});
+
+// A registered user cannot join the same group twice.
 memberSchema.index(
-    { groupId: 1, name: 1 },
-    { unique: true, collation: { locale: "en", strength: 2 } }
+    {
+        groupId: 1,
+        userId: 1
+    },
+    {
+        unique: true,
+
+        partialFilterExpression: {
+            userId: {
+                $type: "objectId"
+            }
+        }
+    }
 );
 
 module.exports = mongoose.model("Member", memberSchema);
