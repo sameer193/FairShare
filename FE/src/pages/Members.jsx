@@ -1,279 +1,68 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { UserPlus, Trash2 } from "lucide-react";
 import api from "../services/api";
+import "../styles/members.css";
 
 function Members() {
-
     const { group, setGroup } = useOutletContext();
-
     const [name, setName] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
-
-    // Reload group after adding or removing a member
-    const fetchGroup = async () => {
-
-        const response = await api.get(
-            `/groups/${group._id}`
-        );
-
+    async function fetchGroup() {
+        const response = await api.get(`/groups/${group._id}`);
         setGroup(response.data.data);
-    };
-
-    // Add a member
-    const addMember = async (e) => {
-
-        e.preventDefault();
-
-        setError("");
-        setSuccess("");
-
-        const memberName = name.trim();
-
-        if (!memberName) {
-            setError("Please enter a member name.");
-            return;
+    }
+    async function addMember(e) {
+        e.preventDefault(); setError(""); setSuccess("");
+        const names = name.split(",").map(item => item.trim()).filter(Boolean);
+        const existing = group.members.map(member => member.toLowerCase());
+        const newNames = [];
+        for (const member of names) {
+            if (member.length > 24) { setError("Name cannot exceed 24 characters."); return; }
+            if (!existing.includes(member.toLowerCase())) { newNames.push(member); existing.push(member.toLowerCase()); }
         }
-
-        if (memberName.length > 24) {
-            setError("Name cannot exceed 24 characters.");
-            return;
-        }
-
-        // Check duplicate names
-        for (const member of group.members) {
-
-            if (
-                member.toLowerCase() === memberName.toLowerCase()
-            ) {
-                setError("This member already exists.");
-                return;
-            }
-        }
-
+        if (!newNames.length) { setError("Enter at least one new member name."); return; }
         setLoading(true);
-
         try {
-
-            await api.post("/members", {
-                groupId: group._id,
-                name: memberName
-            });
-
-            setName("");
-
-            await fetchGroup();
-
-            setSuccess("Member added successfully.");
-
-        } catch (err) {
-
-            setError(
-                err.response?.data?.message ||
-                "Failed to add member."
-            );
-
-        } finally {
-
+            for (const member of newNames) await api.post("/members", { groupId: group._id, name: member });
+            setName(""); setSuccess("Members added successfully.");
+        } catch (err) { setError(err.response?.data?.message || "Failed to add members."); }
+        finally {
+            try { await fetchGroup(); } catch { setError("Could not refresh members. Reload the page."); }
             setLoading(false);
         }
-    };
-
-    // Remove a member
-    const removeMember = async (memberName) => {
-
-        const answer = window.confirm(
-            `Remove ${memberName} from this group?`
-        );
-
-        if (!answer) {
-            return;
-        }
-
-        setError("");
-        setSuccess("");
-        setLoading(true);
-
+    }
+    async function removeMember(member) {
+        if (!window.confirm(`Remove ${member} from this group?`)) return;
+        setError(""); setSuccess(""); setLoading(true);
         try {
-
-            const expenseResponse = await api.get("/expenses", {
-                params: { groupId: group._id }
-            });
-
-            const expenses = expenseResponse.data.data;
-
-            // Do not remove members with expense records
-            for (const expense of expenses) {
-
-                if (expense.paidBy === memberName) {
-                    setError("This member has existing expenses.");
-                    return;
-                }
-
-                for (const participant of expense.participants) {
-
-                    if (participant.memberId === memberName) {
-                        setError("This member is part of an expense.");
-                        return;
-                    }
-                }
+            const expenses = await api.get("/expenses", { params: { groupId: group._id } });
+            for (const expense of expenses.data.data) {
+                if (expense.paidBy === member) throw new Error("This member has existing expenses.");
+                for (const participant of expense.participants) if (participant.memberId === member) throw new Error("This member is part of an expense.");
             }
-
-            const settlementResponse = await api.get("/settlements", {
-                params: { groupId: group._id }
-            });
-
-            const settlements = settlementResponse.data.data;
-
-            for (const settlement of settlements) {
-
-                if (
-                    settlement.from === memberName ||
-                    settlement.to === memberName
-                ) {
-                    setError("This member has settlement records.");
-                    return;
-                }
-            }
-
-            await api.delete(
-                `/members/${encodeURIComponent(memberName)}`,
-                {
-                    data: {
-                        groupId: group._id,
-                        name: memberName
-                    }
-                }
-            );
-
-            await fetchGroup();
-
-            setSuccess("Member removed successfully.");
-
-        } catch (err) {
-
-            setError(
-                err.response?.data?.message ||
-                "Failed to remove member."
-            );
-
-        } finally {
-
-            setLoading(false);
-        }
-    };
-
+            const settlements = await api.get("/settlements", { params: { groupId: group._id } });
+            for (const payment of settlements.data.data) if (payment.from === member || payment.to === member) throw new Error("This member has payment records.");
+            await api.delete(`/members/${encodeURIComponent(member)}`, { data: { groupId: group._id, name: member } });
+            await fetchGroup(); setSuccess("Member removed successfully.");
+        } catch (err) { setError(err.response?.data?.message || err.message); }
+        finally { setLoading(false); }
+    }
     return (
-        <div>
-
-            <h2 className="text-2xl font-bold mb-5">
-                Manage Members
-            </h2>
-
-            {error && (
-                <p className="bg-red-50 text-red-700 rounded-lg p-3 mb-4">
-                    {error}
-                </p>
-            )}
-
-            {success && (
-                <p className="bg-emerald-50 text-emerald-700 rounded-lg p-3 mb-4">
-                    {success}
-                </p>
-            )}
-
-            {/* Add member form */}
-
-            <form
-                onSubmit={addMember}
-                className="bg-white border border-slate-200 rounded-xl p-6 mb-6"
-            >
-
-                <h3 className="text-xl font-semibold mb-4">
-                    Add New Member
-                </h3>
-
-                <div className="flex flex-col sm:flex-row gap-3">
-
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Enter member name"
-                        maxLength={24}
-                        required
-                        className="flex-1 border border-slate-300 rounded-lg p-3"
-                    />
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="flex items-center justify-center gap-2 bg-emerald-700 text-white px-5 py-3 rounded-lg disabled:opacity-50"
-                    >
-                        <UserPlus size={20} />
-                        Add Member
-                    </button>
-
-                </div>
-
-            </form>
-
-            {/* Members list */}
-
-            <div className="bg-white border border-slate-200 rounded-xl p-6">
-
-                <h3 className="text-xl font-semibold mb-4">
-                    Members ({group.members.length})
-                </h3>
-
-                {group.members.length === 0 && (
-                    <p>No members found.</p>
-                )}
-
-                <div className="space-y-3">
-
-                    {group.members.map((member) => (
-
-                        <div
-                            key={member}
-                            className="flex items-center justify-between bg-slate-50 p-4 rounded-lg"
-                        >
-
-                            <div className="flex items-center gap-3">
-
-                                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-
-                                    {member.charAt(0).toUpperCase()}
-
-                                </div>
-
-                                <p className="font-medium">
-                                    {member}
-                                </p>
-
-                            </div>
-
-                            <button
-                                onClick={() => removeMember(member)}
-                                disabled={loading}
-                                aria-label={`Remove ${member}`}
-                                className="text-red-500 hover:text-red-700 disabled:opacity-50"
-                            >
-                                <Trash2 size={20} />
-                            </button>
-
-                        </div>
-
-                    ))}
-
-                </div>
-
+        <div className="original-members"><main className="page members-page">
+            <section className="members-hero"><span className="members-kicker">YOUR GROUP PEOPLE</span><h1>Members</h1><p>Keep the people in your group organized. Add members before recording shared expenses.</p></section>
+            <div className="members-layout">
+                <section className="card members-card"><div className="members-card-head"><span className="members-icon" aria-hidden="true">＋</span><div><h2>Add members</h2><p>Add one name or several names separated by commas.</p></div></div>
+                    <form className="members-add-row" onSubmit={addMember}><input id="member-name" placeholder="e.g. Aarav, Priya, Kabir" aria-label="Member names" value={name} onChange={e => setName(e.target.value)} required /><button className="btn-ghost" id="btn-add-member" disabled={loading}>Add members</button></form>
+                    <p className="members-description">Duplicate names are skipped automatically.</p><div className="error-msg" role="alert">{error}</div>{success && <p style={{ color: "var(--green)" }}>{success}</p>}
+                    <div className="members-tip"><strong>Tip:</strong> Members with existing expenses or payments can't be removed until their financial history is resolved.</div>
+                </section>
+                <section className="card members-card"><div className="members-list-heading"><div><h2>Current members ({group.members.length})</h2><p>Everyone who can be included in this group's expenses.</p></div><span className="members-count-label">GROUP LIST</span></div>
+                    <div className="chip-list">{group.members.length === 0 && <p>No members yet.</p>}{group.members.map(member => <span className="chip" key={member}><span className="avatar">{member.charAt(0).toUpperCase()}</span>{member}<button type="button" disabled={loading} aria-label={`Remove ${member}`} onClick={() => removeMember(member)}>×</button></span>)}</div>
+                </section>
             </div>
-
-        </div>
+        </main></div>
     );
 }
-
 export default Members;

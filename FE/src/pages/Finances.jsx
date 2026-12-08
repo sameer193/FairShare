@@ -1,508 +1,134 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { ArrowRight, CheckCircle, RotateCcw } from "lucide-react";
-
 import api from "../services/api";
-
-import {
-    calculateBalances,
-    optimizeSettlement,
-    formatMoney
-} from "../utils/calculations";
-
+import { calculateBalances, optimizeSettlement, formatMoney } from "../utils/calculations";
+import "../styles/balances.css";
+import "../styles/settlement.css";
 
 function Finances({ showSettlement = false }) {
-
     const { group } = useOutletContext();
-
     const [balances, setBalances] = useState({});
-    const [transactions, setTransactions] = useState([]);
-    const [settlements, setSettlements] = useState([]);
-
+    const [payments, setPayments] = useState([]);
+    const [expenseCount, setExpenseCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [dataError, setDataError] = useState("");
     const [refresh, setRefresh] = useState(0);
+    const [from, setFrom] = useState(group.members[0] || "");
+    const [to, setTo] = useState(group.members[1] || "");
+    const [amount, setAmount] = useState("");
 
-
-    // Fetch expenses and settlement history
     useEffect(() => {
-
-        const fetchData = async () => {
-
+        let active = true;
+        async function fetchData() {
             try {
-
-                const expenseResponse = await api.get(
-                    "/expenses",
-                    {
-                        params: { groupId: group._id }
-                    }
-                );
-
-                const settlementResponse = await api.get(
-                    "/settlements",
-                    {
-                        params: { groupId: group._id }
-                    }
-                );
-
-                const expenses = expenseResponse.data.data;
-                const payments = settlementResponse.data.data;
-
-                const result = calculateBalances(
-                    group.members,
-                    expenses,
-                    payments
-                );
-
-                setBalances(result);
-
-                setTransactions(
-                    optimizeSettlement(result)
-                );
-
-                setSettlements(payments);
-
+                const exp = await api.get("/expenses", { params: { groupId: group._id } });
+                const pay = await api.get("/settlements", { params: { groupId: group._id } });
+                const result = calculateBalances(group.members, exp.data.data, pay.data.data);
+                if (active) {
+                    setBalances(result);
+                    setPayments(pay.data.data);
+                    setExpenseCount(exp.data.data.length);
+                    setDataError("");
+                }
             } catch (err) {
-
-                setError(
-                    err.response?.data?.message ||
-                    err.message ||
-                    "Failed to load financial data."
-                );
-
-                setTransactions([]);
-
-            } finally {
-
-                setLoading(false);
-            }
-        };
-
+                if (active) setDataError(err.response?.data?.message || err.message || "Failed to load financial data.");
+            } finally { if (active) setLoading(false); }
+        }
         fetchData();
-
+        return () => { active = false; };
     }, [group, refresh]);
 
-
-    // Reload data after recording or undoing a payment
-    const reloadData = () => {
-
-        setError("");
+    function reloadData() {
         setLoading(true);
+        setError("");
         setRefresh(value => value + 1);
-    };
+    }
 
-
-    // Record a completed payment
-    const recordPayment = async (transaction) => {
-
-        const input = window.prompt(
-            `Enter amount paid by ${transaction.from} to ${transaction.to}`,
-            transaction.amount.toFixed(2)
-        );
-
-        if (input === null) {
-            return;
-        }
-
-        const amount = Number(input);
-
-        if (
-            !/^\d+(\.\d{1,2})?$/.test(input.trim()) ||
-            amount <= 0 ||
-            amount > transaction.amount
-        ) {
-
-            setError("Please enter a valid payment amount.");
-            return;
-        }
-
-        setSaving(true);
-        setError("");
-
-        try {
-
-            await api.post("/settlements", {
-
-                groupId: group._id,
-                from: transaction.from,
-                to: transaction.to,
-                amount: amount
-
-            });
-
-            reloadData();
-
-        } catch (err) {
-
-            setError(
-                err.response?.data?.message ||
-                "Could not record payment."
-            );
-
-        } finally {
-
-            setSaving(false);
-        }
-    };
-
-
-    // Undo a recorded settlement
-    const undoPayment = async (settlementId) => {
-
-        const answer = window.confirm(
-            "Undo this payment and restore the previous balance?"
-        );
-
-        if (!answer) {
-            return;
-        }
-
-        setSaving(true);
-        setError("");
-
-        try {
-
-            await api.delete(
-                `/settlements/${settlementId}`,
-                {
-                    params: { groupId: group._id }
-                }
-            );
-
-            reloadData();
-
-        } catch (err) {
-
-            setError(
-                err.response?.data?.message ||
-                "Failed to undo payment."
-            );
-
-        } finally {
-
-            setSaving(false);
-        }
-    };
-
-
-    // Calculate total outstanding money
-    let totalOutstanding = 0;
-
+    const transfers = optimizeSettlement(balances);
+    let maxAbs = 1;
+    let outstanding = 0;
     for (const name in balances) {
+        maxAbs = Math.max(maxAbs, Math.abs(balances[name]));
+        if (balances[name] > 0) outstanding += balances[name];
+    }
 
-        if (balances[name] > 0) {
-            totalOutstanding += balances[name];
+    async function recordPayment(sender, receiver, value) {
+        setError("");
+        const amountText = String(value).trim();
+        const payment = Number(amountText);
+        const paise = Math.round(payment * 100);
+        if (!/^\d+(\.\d{1,2})?$/.test(amountText) || !Number.isSafeInteger(paise) || paise <= 0) {
+            setError("Enter a valid payment amount."); return;
+        }
+        if (sender === receiver || !group.members.includes(sender) || !group.members.includes(receiver)) {
+            setError("Choose two different group members."); return;
+        }
+        if (balances[sender] >= 0 || balances[receiver] <= 0 || paise > Math.min(-balances[sender], balances[receiver])) {
+            setError("Payment cannot exceed the outstanding debt or credit."); return;
+        }
+        setSaving(true);
+        try {
+            await api.post("/settlements", { groupId: group._id, from: sender, to: receiver, amount: payment });
+            setAmount(""); reloadData();
+        } catch (err) { setError(err.response?.data?.message || "Could not record payment."); }
+        finally { setSaving(false); }
+    }
+
+    function markPaid(transfer) {
+        if (window.confirm(`Confirm that ${transfer.from} paid ${transfer.to} ${formatMoney(transfer.amount)}?`)) {
+            recordPayment(transfer.from, transfer.to, transfer.amount);
         }
     }
 
-
-    if (loading) {
-        return <p>Loading financial information...</p>;
+    async function undoPayment(id) {
+        if (!window.confirm("Undo this payment?")) return;
+        setSaving(true); setError("");
+        try {
+            await api.delete(`/settlements/${id}`, { params: { groupId: group._id } });
+            reloadData();
+        } catch (err) { setError(err.response?.data?.message || "Could not undo payment."); }
+        finally { setSaving(false); }
     }
 
+    if (loading) return <main className="page">Loading financial information...</main>;
+    if (dataError) return <main className="page"><p className="error-msg">{dataError}</p><button className="btn-primary-inline" onClick={reloadData}>Reload data</button></main>;
+
+    if (!showSettlement) return (
+        <div className="original-balances"><main className="page balances-page">
+            <section className="balances-hero"><span className="balances-kicker">GROUP FINANCIAL OVERVIEW</span><h1>Balances</h1><p>See where everyone stands. Positive balances mean a member should receive money; negative balances mean they owe money to the group.</p></section>
+            <div className="balances-key"><span className="balances-key-item"><span className="balances-key-dot positive" />Should receive</span><span className="balances-key-item"><span className="balances-key-dot negative" />Needs to pay</span><span className="balances-key-item"><span className="balances-key-dot zero" />Settled</span></div>
+            <section className="card balances-card"><h2 className="balances-card-heading">Member balances</h2><div className="balances">
+                {group.members.length === 0 && <div className="empty-state"><b>No members</b>Add members to see balances.</div>}
+                {group.members.map(name => {
+                    const balance = balances[name] || 0;
+                    const status = balance > 0 ? "pos" : balance < 0 ? "neg" : "zero";
+                    const width = Math.abs(balance) / maxAbs * 50;
+                    return <div className="bal-row" key={name}><span className="name">{name}</span><div className="bal-track">{balance !== 0 && <div className={`bal-bar ${status}`} style={{ width: `${width}%`, left: `${balance < 0 ? 50 - width : 50}%` }} />}</div><span className={`bal-amt ${status}`}>{balance > 0 ? "+" : ""}{formatMoney(balance / 100)}</span></div>;
+                })}
+            </div><div className="balances-note">Outstanding: {formatMoney(outstanding / 100)}. These balances include recorded expenses and confirmed payments.</div></section>
+        </main></div>
+    );
 
     return (
-        <div>
-
-            <h2 className="text-2xl font-bold mb-5">
-                {showSettlement
-                    ? "Settlement Optimizer"
-                    : "Group Balances"}
-            </h2>
-
-
-            {error && (
-
-                <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
-
-                    <p>{error}</p>
-
-                    <button
-                        onClick={reloadData}
-                        disabled={saving}
-                        className="underline mt-2"
-                    >
-                        Reload data
-                    </button>
-
-                </div>
-
-            )}
-
-
-            {/* Financial summary */}
-
-            {!error && (
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-
-                    <div className="bg-white border border-slate-200 rounded-xl p-5">
-
-                        <p className="text-slate-500">
-                            Total Outstanding
-                        </p>
-
-                        <h3 className="text-3xl font-bold mt-2">
-
-                            {formatMoney(totalOutstanding / 100)}
-
-                        </h3>
-
-                    </div>
-
-                    <div className="bg-white border border-slate-200 rounded-xl p-5">
-
-                        <p className="text-slate-500">
-                            Suggested Payments
-                        </p>
-
-                        <h3 className="text-3xl font-bold text-emerald-700 mt-2">
-
-                            {transactions.length}
-
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            )}
-
-
-            {/* Balances page */}
-
-            {!showSettlement && !error && (
-
-                <div className="bg-white border border-slate-200 rounded-xl p-6">
-
-                    <h3 className="text-xl font-semibold mb-5">
-                        Member Balances
-                    </h3>
-
-                    <div className="space-y-3">
-
-                        {Object.keys(balances).map((name) => (
-
-                            <div
-                                key={name}
-                                className="flex items-center justify-between bg-slate-50 p-4 rounded-lg"
-                            >
-
-                                <div className="flex items-center gap-3">
-
-                                    <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-
-                                        {name.charAt(0).toUpperCase()}
-
-                                    </div>
-
-                                    <div>
-
-                                        <p className="font-medium">
-                                            {name}
-                                        </p>
-
-                                        <p className="text-sm text-slate-500">
-
-                                            {balances[name] > 0
-                                                ? "Should receive"
-                                                : balances[name] < 0
-                                                    ? "Needs to pay"
-                                                    : "Settled"}
-
-                                        </p>
-
-                                    </div>
-
-                                </div>
-
-                                <p className={
-                                    balances[name] > 0
-                                        ? "text-emerald-700 font-bold"
-                                        : balances[name] < 0
-                                            ? "text-red-600 font-bold"
-                                            : "text-slate-500 font-bold"
-                                }>
-
-                                    {balances[name] > 0 && "+"}
-
-                                    {formatMoney(balances[name] / 100)}
-
-                                </p>
-
-                            </div>
-
-                        ))}
-
-                    </div>
-
-                </div>
-
-            )}
-
-
-            {/* Settlement page */}
-
-            {showSettlement && !error && (
-
-                <>
-
-                    <div className="bg-white border border-slate-200 rounded-xl p-6 mb-6">
-
-                        <h3 className="text-xl font-semibold mb-2">
-                            Suggested Settlement Plan
-                        </h3>
-
-                        <p className="text-slate-500 mb-5">
-                            Suggested payments using the greedy algorithm.
-                        </p>
-
-
-                        {transactions.length === 0 && (
-
-                            <div className="bg-emerald-50 text-emerald-700 rounded-xl p-8 text-center">
-
-                                <CheckCircle
-                                    size={40}
-                                    className="mx-auto mb-3"
-                                />
-
-                                <h3 className="font-bold text-lg">
-                                    All settled up!
-                                </h3>
-
-                                <p>No outstanding payments.</p>
-
-                            </div>
-
-                        )}
-
-
-                        <div className="space-y-3">
-
-                            {transactions.map((transaction, index) => (
-
-                                <div
-                                    key={index}
-                                    className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 rounded-lg p-4"
-                                >
-
-                                    <div className="flex items-center gap-3">
-
-                                        <span className="font-medium text-red-600">
-                                            {transaction.from}
-                                        </span>
-
-                                        <ArrowRight
-                                            size={20}
-                                            className="text-slate-400"
-                                        />
-
-                                        <span className="font-medium text-emerald-700">
-                                            {transaction.to}
-                                        </span>
-
-                                    </div>
-
-                                    <p className="font-bold">
-
-                                        {formatMoney(transaction.amount)}
-
-                                    </p>
-
-                                    <button
-                                        disabled={saving}
-                                        onClick={() => recordPayment(transaction)}
-                                        className="bg-emerald-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
-                                    >
-                                        Mark as Paid
-                                    </button>
-
-                                </div>
-
-                            ))}
-
-                        </div>
-
-                    </div>
-
-
-                    {/* Payment history */}
-
-                    <div className="bg-white border border-slate-200 rounded-xl p-6">
-
-                        <h3 className="text-xl font-semibold mb-5">
-                            Payment History
-                        </h3>
-
-                        {settlements.length === 0 && (
-
-                            <p className="text-slate-500">
-                                No payments recorded yet.
-                            </p>
-
-                        )}
-
-                        <div className="space-y-3">
-
-                            {settlements.map((settlement) => (
-
-                                <div
-                                    key={settlement._id}
-                                    className="flex flex-wrap justify-between items-center gap-3 bg-slate-50 rounded-lg p-4"
-                                >
-
-                                    <div>
-
-                                        <p className="font-medium">
-
-                                            {settlement.from} paid {settlement.to}
-
-                                        </p>
-
-                                        <p className="text-sm text-slate-500">
-
-                                            {new Date(
-                                                settlement.settledAt
-                                            ).toLocaleDateString("en-IN")}
-
-                                        </p>
-
-                                    </div>
-
-                                    <p className="font-semibold text-emerald-700">
-
-                                        {formatMoney(settlement.amount)}
-
-                                    </p>
-
-                                    <button
-                                        disabled={saving}
-                                        onClick={() => undoPayment(settlement._id)}
-                                        className="flex items-center gap-2 bg-red-50 text-red-600 px-3 py-2 rounded-lg disabled:opacity-50"
-                                    >
-
-                                        <RotateCcw size={16} />
-
-                                        Undo
-
-                                    </button>
-
-                                </div>
-
-                            ))}
-
-                        </div>
-
-                    </div>
-
-                </>
-
-            )}
-
-        </div>
+        <div className="original-settlement"><main className="page settlement-page">
+            <header className="settlement-hero"><p className="settlement-kicker">Group payments</p><h1>Settlement</h1><p>Clear shared expenses with fewer practical transfers. Confirm payments only after the money has actually moved.</p></header>
+            <p className="error-msg" role="alert">{error}</p>
+            <section className="settlement-plan"><h2><span className="section-mark">↗</span>Optimized settlement plan</h2><p className="settle-sub">FairShare matches who owes with who should receive. Outstanding: {formatMoney(outstanding / 100)}.</p><div className="slips">
+                {transfers.length === 0 && <div className="settle-clear">{expenseCount === 0 ? "Add expenses to generate a settlement plan." : "✓ All settled — nobody owes anything."}</div>}
+                {transfers.map((transfer, index) => <div className="slip" key={`${transfer.from}-${transfer.to}-${index}`}><div className="route">{transfer.from} <span className="arrow">→</span> {transfer.to}</div><div className="pay">{formatMoney(transfer.amount)}</div><small>Transfer {index + 1} of {transfers.length}</small><button className="btn-mark-paid" type="button" disabled={saving} onClick={() => markPaid(transfer)}>Mark as paid</button></div>)}
+            </div></section>
+            <div className="settlement-lower">
+                <section className="card"><h2><span className="section-mark">₹</span>Record a payment</h2><p className="hint-line">Record a partial payment or a transfer made outside FairShare.</p>
+                    <form onSubmit={e => { e.preventDefault(); recordPayment(from, to, amount); }}>
+                        <div className="row"><div><label htmlFor="settle-from">Who paid</label><select id="settle-from" value={from} onChange={e => setFrom(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div><div><label htmlFor="settle-to">Who received it</label><select id="settle-to" value={to} onChange={e => setTo(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div></div>
+                        <label htmlFor="settle-amount">Amount (₹)</label><input id="settle-amount" type="number" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} /><button className="btn-primary" disabled={saving || group.members.length < 2}>Record payment</button>
+                    </form>
+                </section>
+                <section className="card"><h2><span className="section-mark">↻</span>Payment history</h2><div className="ledger">{payments.length === 0 ? <div className="empty-state"><b>No payments recorded yet</b>Confirmed settlements will show up here.</div> : payments.map(payment => <div className="payment-row" key={payment._id}><div className="route">{payment.from} <span className="arrow">→</span> {payment.to}</div><div className="p-meta">{new Date(payment.settledAt).toLocaleDateString("en-IN")}</div><div className="p-amt">{formatMoney(payment.amount)}</div><button type="button" className="btn-danger-sm" disabled={saving} onClick={() => undoPayment(payment._id)}>Undo</button></div>)}</div></section>
+            </div>
+        </main></div>
     );
 }
-
 export default Finances;

@@ -1,274 +1,60 @@
-
 import { useEffect, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
-
-import {
-    Users,
-    UserPlus,
-    Wallet,
-    Receipt,
-    Scale
-} from "lucide-react";
-
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import api from "../services/api";
-
-import {
-    calculateBalances,
-    formatMoney
-} from "../utils/calculations";
-
-
-// Reusable statistics card
-function StatCard({ icon, title, value }) {
-
-    return (
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-
-            <div className="text-emerald-700 mb-3">
-                {icon}
-            </div>
-
-            <p className="text-slate-500">
-                {title}
-            </p>
-
-            <h3 className="text-2xl font-bold mt-2">
-                {value}
-            </h3>
-
-        </div>
-    );
-}
-
+import { calculateBalances, formatMoney } from "../utils/calculations";
+import "../styles/group.css";
 
 function Group() {
-
     const { group } = useOutletContext();
-
+    const navigate = useNavigate();
     const [expenses, setExpenses] = useState([]);
-    const [settlements, setSettlements] = useState([]);
-
+    const [payments, setPayments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
-    // Load group financial information
+    const [saving, setSaving] = useState(false);
     useEffect(() => {
-
-        const fetchData = async () => {
-
-            setLoading(true);
-            setError("");
-
+        let active = true;
+        async function fetchData() {
             try {
-
-                const expenseResponse = await api.get("/expenses", {
-                    params: { groupId: group._id }
-                });
-
-                const settlementResponse = await api.get("/settlements", {
-                    params: { groupId: group._id }
-                });
-
-                setExpenses(expenseResponse.data.data);
-                setSettlements(settlementResponse.data.data);
-
-            } catch (err) {
-
-                setError(
-                    err.response?.data?.message ||
-                    "Failed to load group information."
-                );
-
-            } finally {
-
-                setLoading(false);
-            }
-        };
-
-        fetchData();
-
-    }, [group._id]);
-
-
-    // Calculate total spending
-    let totalSpending = 0;
-
-    for (const expense of expenses) {
-        totalSpending += Math.round(expense.amount * 100);
-    }
-
-
-    // Calculate outstanding money
-    let totalOutstanding = 0;
-    let calculationError = "";
-
-    try {
-
-        const balances = calculateBalances(
-            group.members,
-            expenses,
-            settlements
-        );
-
-        for (const name in balances) {
-
-            if (balances[name] > 0) {
-                totalOutstanding += balances[name];
-            }
+                const exp = await api.get("/expenses", { params: { groupId: group._id } });
+                const pay = await api.get("/settlements", { params: { groupId: group._id } });
+                if (active) { setExpenses(exp.data.data); setPayments(pay.data.data); }
+            } catch (err) { if (active) setError(err.response?.data?.message || err.message); }
+            finally { if (active) setLoading(false); }
         }
-
-    } catch (err) {
-
-        calculationError = err.message;
+        fetchData();
+        return () => { active = false; };
+    }, [group._id]);
+    let total = 0, outstanding = 0, calculationError = "";
+    for (const expense of expenses) total += Math.round(expense.amount * 100);
+    try {
+        const balances = calculateBalances(group.members, expenses, payments);
+        for (const name in balances) if (balances[name] > 0) outstanding += balances[name];
+    } catch (err) { calculationError = err.message; }
+    const stats = [["Members", group.members.length], ["Expenses", expenses.length], ["Total spending", formatMoney(total / 100)], ["Outstanding", formatMoney(outstanding / 100)]];
+    const tiles = [["members", "👥", "Members", "Add or remove people in this group"], ["expense", "🧾", "Add expense", "Log a bill and split it"], ["ledger", "📒", "Ledger", "See every expense logged so far"], ["balances", "⚖️", "Balances", "Who's owed, who owes"], ["settlement", "🤝", "Settlement", "Suggested payments to clear group balances"]];
+    async function deleteGroup() {
+        if (!window.confirm("Delete this group?")) return;
+        setSaving(true); setError("");
+        try {
+            const exp = await api.get("/expenses", { params: { groupId: group._id } });
+            const pay = await api.get("/settlements", { params: { groupId: group._id } });
+            if (exp.data.data.length || pay.data.data.length) throw new Error("Cannot delete a group containing financial records.");
+            await api.delete(`/groups/${group._id}`);
+            navigate("/dashboard");
+        } catch (err) { setError(err.response?.data?.message || err.message); }
+        finally { setSaving(false); }
     }
-
-
     return (
-        <div>
-
-            <h2 className="text-2xl font-bold mb-5">
-                Group Overview
-            </h2>
-
-            {loading && <p className="mb-5">Loading statistics...</p>}
-
-            {(error || calculationError) && (
-
-                <p className="bg-red-50 text-red-700 p-4 rounded-lg mb-5">
-
-                    {error || calculationError}
-
-                </p>
-
-            )}
-
-
-            {/* Group statistics */}
-
-            {!loading && !error && !calculationError && (
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
-
-                    <StatCard
-                        icon={<Users size={26} />}
-                        title="Total Members"
-                        value={group.members.length}
-                    />
-
-                    <StatCard
-                        icon={<Receipt size={26} />}
-                        title="Total Expenses"
-                        value={expenses.length}
-                    />
-
-                    <StatCard
-                        icon={<Wallet size={26} />}
-                        title="Total Spending"
-                        value={formatMoney(totalSpending / 100)}
-                    />
-
-                    <StatCard
-                        icon={<Scale size={26} />}
-                        title="Outstanding"
-                        value={formatMoney(totalOutstanding / 100)}
-                    />
-
-                </div>
-
-            )}
-
-
-            {/* Quick actions */}
-
-            <div className="bg-white border border-slate-200 rounded-xl p-6 mb-6">
-
-                <h3 className="text-xl font-semibold mb-4">
-                    Quick Actions
-                </h3>
-
-                <div className="flex flex-wrap gap-3">
-
-                    <Link
-                        to="expense"
-                        className="bg-emerald-700 text-white px-5 py-3 rounded-lg"
-                    >
-                        Add Expense
-                    </Link>
-
-                    <Link
-                        to="ledger"
-                        className="bg-slate-100 px-5 py-3 rounded-lg"
-                    >
-                        View Ledger
-                    </Link>
-
-                    <Link
-                        to="settlement"
-                        className="bg-slate-100 px-5 py-3 rounded-lg"
-                    >
-                        Settle Up
-                    </Link>
-
-                </div>
-
-            </div>
-
-
-            {/* Members section */}
-
-            <div className="bg-white border border-slate-200 rounded-xl p-6">
-
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-
-                    <h3 className="text-xl font-semibold">
-                        Group Members
-                    </h3>
-
-                    <Link
-                        to="members"
-                        className="flex items-center gap-2 bg-emerald-700 text-white px-4 py-2 rounded-lg"
-                    >
-
-                        <UserPlus size={18} />
-                        Manage Members
-
-                    </Link>
-
-                </div>
-
-                {group.members.length === 0 && (
-                    <p>No members added yet.</p>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-
-                    {group.members.map((member) => (
-
-                        <div
-                            key={member}
-                            className="flex items-center gap-3 bg-slate-50 rounded-lg p-4"
-                        >
-
-                            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-
-                                {member.charAt(0).toUpperCase()}
-
-                            </div>
-
-                            <p className="font-medium">
-                                {member}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
-
-            </div>
-
-        </div>
+        <div className="original-group"><main className="page group-hub-page">
+            <section className="group-hub-hero"><span className="group-hub-kicker">YOUR GROUP WORKSPACE</span><h1>{group.name}</h1><p>{group.description || "Manage this group's shared expenses."}</p></section>
+            <p className="group-hub-stats-label">Group at a glance</p>
+            {(error || calculationError) && <p className="error-msg">{error || calculationError}</p>}
+            <div className="stat-grid group-hub-stats">{stats.map(([label, value]) => <div className="stat" key={label}><b>{loading || calculationError ? "—" : value}</b><small>{label}</small></div>)}</div>
+            <section className="card group-hub-card"><h2>Explore your group</h2><div className="hub-grid">{tiles.map(([path, icon, title, text]) => <Link key={path} className="hub-tile" to={path}><span className="h-icon" aria-hidden="true">{icon}</span><b>{title}</b><span>{text}</span></Link>)}</div></section>
+            <section className="card group-hub-card"><h2>Group members</h2><div className="chip-list">{group.members.map(name => <span className="chip" key={name}><span className="avatar">{name.charAt(0).toUpperCase()}</span>{name}</span>)}</div></section>
+            <section className="card group-hub-card danger-card"><h2>Danger zone</h2><p className="hint-line">Only groups without expenses or payments can be deleted.</p><button className="btn-danger-sm" disabled={saving || loading} onClick={deleteGroup}>Delete this group</button></section>
+        </main></div>
     );
 }
-
 export default Group;

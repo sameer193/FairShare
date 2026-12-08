@@ -1,0 +1,539 @@
+/* Original FairShare CSS, scoped to this React layout. */
+
+    /* Expense-page-only styling. Existing shared styles and expense.js are preserved. */
+    .original-expense .expense-page {
+
+      max-width: 1000px;
+      padding-top: 36px;
+    }
+
+
+    .original-expense .expense-hero {
+
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+      padding: 27px 30px;
+      border: 1px solid #d9e7df;
+      border-radius: 19px;
+      background: linear-gradient(120deg, #fff 0%, #f3f9f5 72%, #e5f3e9 100%);
+      box-shadow: 0 10px 28px rgba(18, 45, 32, .05);
+    }
+
+
+    .original-expense .expense-hero::after {
+
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -62px;
+      top: -105px;
+      border: 1px solid rgba(27, 94, 74, .13);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(27, 94, 74, .035), 0 0 0 46px rgba(27, 94, 74, .025);
+      pointer-events: none;
+    }
+
+
+    .original-expense .expense-kicker {
+
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: #1b5e4a;
+      font: 600 10px/1.4 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+
+    .original-expense .expense-kicker::before {
+
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2fa37c;
+      box-shadow: 0 0 0 4px rgba(47, 163, 124, .12);
+    }
+
+
+    .original-expense .expense-hero h1 {
+
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #14271e;
+      font: 800 clamp(29px, 4vw, 39px)/1.1 var(--display);
+      letter-spacing: -.045em;
+    }
+
+
+    .original-expense .expense-hero p {
+
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
+      margin: 11px 0 0;
+      color: #65756b;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+
+    .original-expense .expense-layout {
+
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(235px, .75fr);
+      align-items: start;
+      gap: 18px;
+    }
+
+
+    .original-expense .expense-form-card, .original-expense .expense-side-card {
+
+      min-width: 0;
+      padding: 26px;
+      border: 1px solid #e0e8e3;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(18, 24, 20, .035);
+    }
+
+
+    .original-expense .expense-card-heading {
+
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-bottom: 23px;
+    }
+
+
+    .original-expense .expense-heading-icon {
+
+      display: grid;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #dcebe1;
+      border-radius: 13px;
+      color: #1b5e4a;
+      background: #f0f8f3;
+      font-size: 20px;
+    }
+
+
+    .original-expense .expense-card-heading h2, .original-expense .expense-side-card h2 {
+
+      margin: 0;
+      color: #18251e;
+      font: 700 18px/1.35 var(--display);
+      letter-spacing: -.025em;
+    }
+
+
+    .original-expense .expense-card-heading p {
+
+      margin: 5px 0 0;
+      color: #7a877f;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+
+    .original-expense .expense-page #expense-form label {
+
+      display: block;
+      margin: 0 0 8px;
+      color: #34463b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+
+    .original-expense .expense-page #expense-form input, .original-expense .expense-page #expense-form select {
+
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      min-height: 45px;
+      margin-bottom: 19px;
+      padding: 0 13px;
+      border: 1px solid #d9e3dc;
+      border-radius: 10px;
+      outline: none;
+      color: #18251e;
+      background: #fbfdfb;
+      font: 400 13px var(--sans);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+
+    .original-expense .expense-page #expense-form input:focus, .original-expense .expense-page #expense-form select:focus {
+
+      border-color: #4c9b7c;
+      box-shadow: 0 0 0 3px rgba(47, 163, 124, .13);
+    }
+
+
+    .original-expense .expense-page #expense-form input::placeholder {
+
+      color: #a0aaa3;
+    }
+
+
+    .original-expense .expense-form-row {
+
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+
+    .original-expense .expense-form-row>div {
+
+      min-width: 0;
+    }
+
+
+    .original-expense .expense-page .hint-line {
+
+      margin: -2px 0 13px;
+      color: #7a877f;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+
+    .original-expense .expense-participant-panel {
+
+      margin-bottom: 22px;
+      padding: 14px;
+      border: 1px solid #e1eae4;
+      border-radius: 13px;
+      background: #f9fcfa;
+    }
+
+
+    .original-expense .expense-participant-panel #participant-list {
+
+      display: grid;
+      gap: 8px;
+    }
+
+
+    /* Participant controls are generated by expense.js; style common control wrappers safely. */
+    .original-expense .expense-participant-panel #participant-list>* {
+
+      min-width: 0;
+    }
+
+
+    .original-expense .expense-page .participant-list label {
+
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 10px 11px;
+      border: 1px solid #e1e9e3;
+      border-radius: 9px;
+      background: #fff;
+      font-weight: 500;
+    }
+
+
+    .original-expense .expense-page .participant-list input[type="checkbox"] {
+
+      width: 16px;
+      min-height: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #1b5e4a;
+    }
+
+
+    .original-expense .expense-section-label {
+
+      display: block;
+      margin: 0 0 9px;
+      color: #34463b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+
+    .original-expense .expense-page #split-mode {
+
+      display: flex;
+      gap: 5px;
+      margin: 0 0 17px;
+      padding: 5px;
+      border: 1px solid #e1e9e3;
+      border-radius: 12px;
+      background: #f5f8f6;
+    }
+
+
+    .original-expense .expense-page #split-mode button {
+
+      flex: 1;
+      min-width: 0;
+      min-height: 39px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #66756b;
+      background: transparent;
+      font: 600 12px var(--sans);
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+
+    .original-expense .expense-page #split-mode button.active {
+
+      border-color: #d8e7dd;
+      color: #1b5e4a;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(18, 45, 32, .07);
+    }
+
+
+    .original-expense .expense-page #split-mode button:focus-visible {
+
+      outline: 2px solid #2fa37c;
+      outline-offset: 2px;
+    }
+
+
+    .original-expense .expense-page .split-inputs {
+
+      display: grid;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+
+    .original-expense .expense-page .split-inputs input, .original-expense .expense-page .split-inputs select {
+
+      margin-bottom: 0 !important;
+    }
+
+
+    .original-expense .expense-page .split-hint {
+
+      margin: 8px 0 17px;
+      color: #65756b;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+
+    .original-expense .expense-page #expense-error {
+
+      margin: 0 0 12px;
+      color: #b33a32;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+
+    .original-expense .expense-page .btn-primary[type="submit"] {
+
+      width: 100%;
+      min-height: 47px;
+      border: 0;
+      border-radius: 11px;
+      color: #fff;
+      background: #1b5e4a;
+      font: 700 13px var(--sans);
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease;
+    }
+
+
+    .original-expense .expense-page .btn-primary[type="submit"]:hover {
+
+      background: #0f3d30;
+      transform: translateY(-1px);
+    }
+
+
+    .original-expense .expense-side-card {
+
+      position: sticky;
+      top: 22px;
+    }
+
+
+    .original-expense .expense-side-card h2 {
+
+      margin-bottom: 7px;
+    }
+
+
+    .original-expense .expense-side-lead {
+
+      margin: 0 0 19px;
+      color: #7a877f;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+
+    .original-expense .expense-step {
+
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid #edf1ee;
+    }
+
+
+    .original-expense .expense-step-number {
+
+      display: grid;
+      flex: 0 0 29px;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      border-radius: 9px;
+      color: #1b5e4a;
+      background: #edf7f0;
+      font: 600 11px var(--mono);
+    }
+
+
+    .original-expense .expense-step strong {
+
+      display: block;
+      margin: 1px 0 4px;
+      color: #2a3b30;
+      font-size: 12px;
+    }
+
+
+    .original-expense .expense-step span:last-child {
+
+      display: block;
+      color: #7a877f;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+
+    .original-expense .expense-side-note {
+
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px solid #dcebe1;
+      border-radius: 11px;
+      color: #41604e;
+      background: #f1f8f3;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+
+    @media (max-width: 820px) {
+
+      .original-expense .expense-layout {
+
+        grid-template-columns: 1fr;
+      }
+
+
+      .original-expense .expense-side-card {
+
+        position: static;
+      }
+
+    }
+
+
+    @media (max-width: 560px) {
+
+      .original-expense .expense-page {
+
+        padding: 20px 14px 45px;
+      }
+
+
+      .original-expense .expense-hero {
+
+        padding: 23px 19px;
+        border-radius: 16px;
+      }
+
+
+      .original-expense .expense-form-card, .original-expense .expense-side-card {
+
+        padding: 20px 16px;
+        border-radius: 15px;
+      }
+
+
+      .original-expense .expense-form-row {
+
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+
+      .original-expense .expense-page #split-mode {
+
+        gap: 3px;
+        padding: 4px;
+      }
+
+
+      .original-expense .expense-page #split-mode button {
+
+        padding: 8px 4px;
+        font-size: 11px;
+      }
+
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+
+
+      .original-expense .expense-page #expense-form input, .original-expense .expense-page #expense-form select, .original-expense .expense-page #split-mode button, .original-expense .expense-page .btn-primary[type="submit"] {
+
+        transition: none;
+      }
+
+    }
+
+
+    /* Fix participant checkbox sizing */
+    .original-expense .expense-page #participant-list input[type="checkbox"] {
+
+      appearance: auto;
+      -webkit-appearance: checkbox;
+      width: 16px !important;
+      height: 16px !important;
+      min-height: 16px !important;
+      margin: 0 8px 0 0 !important;
+      padding: 0 !important;
+      flex: 0 0 16px;
+      accent-color: #1b5e4a;
+    }
+
+
+    .original-expense .expense-page #participant-list label {
+
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+  

@@ -1,0 +1,892 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css");
+/* Original FairShare CSS, scoped to this React layout. */
+
+        
+        
+
+        .original-auth {
+
+            --fs-green: #12664f;
+            --fs-green-dark: #0b3f32;
+            --fs-green-deep: #092f27;
+            --fs-green-bright: #25a77b;
+            --fs-mint: #dff5e9;
+            --fs-paper: #f5f8f6;
+            --fs-ink: #172b25;
+            --fs-muted: #73817b;
+            --fs-border: #e4ece7;
+        }
+
+
+        .original-auth * {
+
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "DM Sans", sans-serif;
+        }
+
+
+        .original-auth {
+
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            color: var(--fs-ink);
+            background:
+                radial-gradient(circle at 12% 12%, rgba(37, 167, 123, .12), transparent 28%),
+                radial-gradient(circle at 90% 85%, rgba(18, 102, 79, .10), transparent 30%),
+                var(--fs-paper);
+            -webkit-font-smoothing: antialiased;
+        }
+
+
+        .original-auth .container {
+
+            position: relative;
+            width: min(100%, 1000px);
+            min-height: 600px;
+            background: #fff;
+            border: 1px solid rgba(228, 236, 231, .9);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 28px 80px rgba(9, 47, 39, .14);
+        }
+
+
+        .original-auth .frm-box {
+
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #fff;
+            color: var(--fs-ink);
+            padding: 48px 54px;
+            z-index: 1;
+            transition: right .65s ease-in-out, visibility 0s .65s;
+        }
+
+
+        .original-auth .container.active .frm-box {
+
+            right: 50%;
+        }
+
+
+        .original-auth .frm-box.register {
+
+            visibility: hidden;
+        }
+
+
+        .original-auth .container.active .frm-box.register {
+
+            visibility: visible;
+            transition-delay: 0s;
+        }
+
+
+        .original-auth form {
+
+            width: 100%;
+        }
+
+
+        .original-auth .container h1 {
+
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(30px, 3vw, 38px);
+            line-height: 1.2;
+            letter-spacing: -1.3px;
+            margin: 0 0 10px;
+            color: var(--fs-ink);
+        }
+
+
+        .original-auth .frm-box form>p {
+
+            margin: 0 0 28px;
+            color: var(--fs-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+
+        .original-auth .in-box {
+
+            position: relative;
+            margin: 17px 0;
+        }
+
+
+        .original-auth .in-box input {
+
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 46px 14px 16px;
+            background: #f7faf8;
+            border: 1px solid var(--fs-border);
+            outline: none;
+            color: var(--fs-ink);
+            font-size: 14px;
+            border-radius: 11px;
+            font-weight: 500;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+
+        .original-auth .in-box input::placeholder {
+
+            color: #87948d;
+            font-weight: 400;
+        }
+
+
+        .original-auth .in-box input:focus {
+
+            border-color: var(--fs-green-bright);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 167, 123, .12);
+        }
+
+
+        .original-auth .in-box i {
+
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            color: #718078;
+            transform: translateY(-50%);
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+
+        .original-auth .forgot-link {
+
+            margin: -2px 0 20px;
+            text-align: right;
+        }
+
+
+        .original-auth .forgot-link a {
+
+            color: var(--fs-green);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .original-auth .forgot-link a:hover {
+
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+
+        .original-auth .btn {
+
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 18px;
+            background: var(--fs-green);
+            border: 1px solid var(--fs-green);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 11px;
+            box-shadow: 0 8px 18px rgba(18, 102, 79, .15);
+            transition: background .2s, transform .2s, box-shadow .2s;
+        }
+
+
+        .original-auth .btn:hover {
+
+            background: var(--fs-green-dark);
+            box-shadow: 0 11px 23px rgba(18, 102, 79, .2);
+            transform: translateY(-1px);
+        }
+
+
+        .original-auth .btn:active {
+
+            transform: translateY(0) scale(.99);
+        }
+
+
+        .original-auth .container p {
+
+            margin: 14px 0;
+            font-size: 13px;
+            color: var(--fs-muted);
+        }
+
+
+        .original-auth .toggle-box {
+
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+
+        .original-auth .toggle-box::before {
+
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 200%;
+            height: 100%;
+            border-radius: 0 180px 180px 0;
+            background: linear-gradient(145deg, var(--fs-green-dark), var(--fs-green) 58%, #16815f);
+            z-index: 2;
+            transition: left 1s cubic-bezier(.76, 0, .24, 1);
+        }
+
+
+        .original-auth .container.active .toggle-box::before {
+
+            left: 50%;
+            border-radius: 180px 0 0 180px;
+        }
+
+
+        .original-auth .toggle-panel {
+
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            color: #fff;
+            justify-content: center;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            padding: 34px 44px;
+            z-index: 2;
+            pointer-events: auto;
+            transition: left .6s ease-in-out, right .6s ease-in-out;
+        }
+
+
+        .original-auth .toggle-panel.toggle-left {
+
+            left: 0;
+        }
+
+
+        .original-auth .container.active .toggle-panel.toggle-left {
+
+            left: -50%;
+        }
+
+
+        .original-auth .toggle-panel.toggle-right {
+
+            right: -50%;
+        }
+
+
+        .original-auth .container.active .toggle-panel.toggle-right {
+
+            right: 0;
+        }
+
+
+        .original-auth .brand-lockup {
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            color: #fff;
+            font-family: "Manrope", sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+
+        .original-auth .brand-mark {
+
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #fff;
+            color: var(--fs-green);
+            font-size: 21px;
+            letter-spacing: -1px;
+            box-shadow: 0 7px 18px rgba(0, 0, 0, .12);
+        }
+
+
+        .original-auth .brand-lockup span:last-child span {
+
+            color: #8de0ba;
+        }
+
+
+        .original-auth .toggle-panel .panel-kicker {
+
+            margin: 0 0 8px;
+            color: #bdebd6;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+
+        .original-auth .toggle-panel h2 {
+
+            max-width: 360px;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(27px, 2.7vw, 34px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+            color: #fff;
+        }
+
+
+        .original-auth .toggle-panel h2 span {
+
+            color: #9be7c4;
+        }
+
+
+        .original-auth .toggle-panel p {
+
+            max-width: 340px;
+            margin: 10px 0 14px;
+            color: #d1e9df;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+
+        .original-auth .panel-proof {
+
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 14px;
+            color: #e3f5ec;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+
+        .original-auth .panel-proof i {
+
+            font-size: 18px;
+            color: #9be7c4;
+        }
+
+
+        .original-auth .toggle-panel .btn {
+
+            width: auto;
+            min-width: 150px;
+            min-height: 46px;
+            border: 1px solid rgba(255, 255, 255, .8);
+            background: rgba(255, 255, 255, .07);
+            box-shadow: none;
+        }
+
+
+        .original-auth .toggle-panel .btn:hover {
+
+            background: rgba(255, 255, 255, .16);
+            transform: translateY(-2px);
+        }
+
+
+        .original-auth .settlement-preview {
+
+            width: 100%;
+            max-width: 350px;
+            margin: 0 0 14px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .10);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .08);
+            backdrop-filter: blur(8px);
+        }
+
+
+        .original-auth .settlement-preview-head {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        .original-auth .sample-tag {
+
+            padding: 4px 7px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .15);
+            color: #d1f4e2;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+
+        .original-auth .settlement-preview-row {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 0;
+            border-top: 1px solid rgba(255, 255, 255, .13);
+            color: #e8f5ee;
+            font-size: 11px;
+        }
+
+
+        .original-auth .settlement-preview-row strong {
+
+            color: #a6edcb;
+            font-family: "Manrope", sans-serif;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+
+        .original-auth .field-error {
+
+            display: none;
+            text-align: left;
+            background: #fff4eb;
+            color: #a64e16;
+            border: 1px solid #f0cfae;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 0 0 14px;
+        }
+
+
+        .original-auth .field-error.show {
+
+            display: block;
+        }
+
+
+        .original-auth .popup {
+
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 26px;
+            width: min(360px, calc(100vw - 32px));
+            border: 1px solid var(--fs-border);
+            border-radius: 18px;
+            box-shadow: 0 24px 80px rgba(9, 47, 39, .24);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+
+
+        .original-auth .popup h2 {
+
+            margin: 0 0 10px;
+            font-family: "Manrope", sans-serif;
+            color: var(--fs-ink);
+        }
+
+
+        .original-auth .popup p {
+
+            margin-bottom: 20px;
+            color: var(--fs-muted);
+        }
+
+
+        .original-auth .popup .close-btn {
+
+            background: var(--fs-green);
+            border: none;
+            color: #fff;
+            padding: 11px 22px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+
+        .original-auth .popup .close-btn:hover {
+
+            background: var(--fs-green-dark);
+        }
+
+
+        .original-auth button:focus-visible, .original-auth a:focus-visible, .original-auth input:focus-visible {
+
+            outline: 3px solid #65d5a7;
+            outline-offset: 3px;
+        }
+
+
+
+        @media (min-width: 651px) {
+
+
+            .original-auth .toggle-panel.toggle-left, .original-auth .toggle-panel.toggle-right {
+
+                justify-content: center;
+                overflow: hidden;
+            }
+
+
+            .original-auth .toggle-panel .brand-lockup {
+
+                flex: 0 0 auto;
+            }
+
+
+            .original-auth .settlement-preview {
+
+                flex: 0 0 auto;
+            }
+
+        }
+
+
+        @media (max-width: 850px) {
+
+            .original-auth {
+
+                padding: 18px;
+            }
+
+
+            .original-auth .container {
+
+                width: min(100%, 680px);
+                min-height: 620px;
+            }
+
+
+            .original-auth .frm-box {
+
+                padding: 38px 30px;
+            }
+
+
+            .original-auth .toggle-panel {
+
+                padding: 36px;
+            }
+
+
+            .original-auth .toggle-panel h2 {
+
+                font-size: 30px;
+            }
+
+
+            .original-auth .settlement-preview {
+
+                padding: 12px;
+            }
+
+        }
+
+
+
+        @media (max-width: 650px) {
+
+            .original-auth {
+
+                min-height: 100svh;
+                padding: 12px;
+                align-items: flex-start;
+            }
+
+
+            .original-auth .container {
+
+                width: 100%;
+                min-height: 0;
+                height: auto;
+                overflow: hidden;
+                border-radius: 22px;
+                display: flex;
+                flex-direction: column;
+                background: #fff;
+            }
+
+
+            /* Branding panel becomes a normal section on mobile. */
+            .original-auth .toggle-box {
+
+                position: relative;
+                inset: auto;
+                width: 100%;
+                height: auto;
+                order: 0;
+                pointer-events: auto;
+            }
+
+
+            .original-auth .toggle-box::before {
+
+                display: none;
+            }
+
+
+            .original-auth .toggle-panel, .original-auth .toggle-panel.toggle-left, .original-auth .toggle-panel.toggle-right, .original-auth .container.active .toggle-panel.toggle-left, .original-auth .container.active .toggle-panel.toggle-right {
+
+                position: relative;
+                inset: auto;
+                width: 100%;
+                height: auto;
+                padding: 24px;
+                border-radius: 0 0 26px 26px;
+                background: linear-gradient(145deg, #0b3f32, #16815f);
+                align-items: flex-start;
+                text-align: left;
+                overflow: visible;
+                transition: none;
+            }
+
+
+            .original-auth .toggle-panel.toggle-right {
+
+                display: none;
+            }
+
+
+            .original-auth .container.active .toggle-panel.toggle-left {
+
+                display: none;
+            }
+
+
+            .original-auth .container.active .toggle-panel.toggle-right {
+
+                display: flex;
+            }
+
+
+            .original-auth .brand-lockup {
+
+                margin-bottom: 16px;
+                font-size: 19px;
+            }
+
+
+            .original-auth .brand-mark {
+
+                width: 34px;
+                height: 34px;
+                font-size: 18px;
+            }
+
+
+            .original-auth .toggle-panel .panel-kicker {
+
+                margin: 0 0 8px;
+                font-size: 9px;
+                letter-spacing: 1.2px;
+            }
+
+
+            .original-auth .toggle-panel h2 {
+
+                font-size: clamp(25px, 7vw, 32px);
+                line-height: 1.15;
+                letter-spacing: -0.8px;
+            }
+
+
+            .original-auth .toggle-panel p {
+
+                max-width: 100%;
+                margin: 10px 0 14px;
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+
+            .original-auth .settlement-preview {
+
+                max-width: 100%;
+                margin: 0 0 14px;
+                padding: 12px;
+            }
+
+
+            .original-auth .settlement-preview-row {
+
+                font-size: 10px;
+            }
+
+
+            .original-auth .panel-proof {
+
+                margin-bottom: 14px;
+                font-size: 11px;
+            }
+
+
+            .original-auth .toggle-panel .btn {
+
+                min-height: 42px;
+                width: auto;
+                min-width: 140px;
+            }
+
+
+            /* Forms flow below the branding section instead of overlapping it. */
+            .original-auth .frm-box, .original-auth .container.active .frm-box, .original-auth .container.active .frm-box.register {
+
+                position: relative;
+                inset: auto;
+                width: 100%;
+                height: auto;
+                min-height: 340px;
+                padding: 30px 24px;
+                order: 1;
+                background: #fff;
+                align-items: center;
+                justify-content: center;
+                visibility: visible;
+                transition: none;
+            }
+
+
+            .original-auth .frm-box.register {
+
+                display: none;
+            }
+
+
+            .original-auth .container.active .frm-box.login {
+
+                display: none;
+            }
+
+
+            .original-auth .container.active .frm-box.register {
+
+                display: flex;
+            }
+
+
+            .original-auth .container h1 {
+
+                font-size: 30px;
+            }
+
+
+            .original-auth .frm-box form>p {
+
+                margin: 8px 0 20px;
+                font-size: 12px;
+            }
+
+
+            .original-auth .in-box {
+
+                margin: 14px 0;
+            }
+
+
+            .original-auth .in-box input {
+
+                min-height: 48px;
+                font-size: 13px;
+            }
+
+
+            .original-auth .field-error {
+
+                margin-bottom: 12px;
+            }
+
+
+            .original-auth .forgot-link {
+
+                margin: 0 0 18px;
+            }
+
+
+            .original-auth .btn {
+
+                min-height: 46px;
+            }
+
+        }
+
+
+        @media (max-width: 380px) {
+
+            .original-auth {
+
+                padding: 8px;
+            }
+
+
+            .original-auth .toggle-panel, .original-auth .toggle-panel.toggle-left, .original-auth .toggle-panel.toggle-right, .original-auth .container.active .toggle-panel.toggle-left, .original-auth .container.active .toggle-panel.toggle-right {
+
+                padding: 20px;
+            }
+
+
+            .original-auth .frm-box, .original-auth .container.active .frm-box, .original-auth .container.active .frm-box.register {
+
+                padding: 24px 18px;
+            }
+
+
+            .original-auth .toggle-panel h2 {
+
+                font-size: 25px;
+            }
+
+        }
+
+
+
+        @media (prefers-reduced-motion: reduce) {
+
+
+            .original-auth *, .original-auth *::before, .original-auth *::after {
+
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+        }
+
+    

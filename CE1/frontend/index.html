@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FairShare — Split fairly. Stay friends.</title>
+    <meta name="description"
+        content="FairShare makes shared expenses, group balances and debt settlement easier to manage.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="landing.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar container" aria-label="Main navigation">
+
+            <a class="brand" href="index.html" aria-label="FairShare home">
+                <span class="brand-icon">F</span>
+                <span>Fair<span class="brand-green">Share</span></span>
+            </a>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#features">Features</a>
+                <a href="#live-demo">Try the demo</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#about">About</a>
+            </div>
+
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false"
+                aria-controls="navLinks" aria-label="Open navigation menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <a class="button button-small header-cta" href="login.html">
+                Open FairShare <span aria-hidden="true">↗</span>
+            </a>
+
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero -->
+        <section class="hero container">
+
+            <div class="hero-copy">
+
+                <div class="eyebrow">
+                    <span class="status-dot"></span>
+                    SMARTER GROUP EXPENSES
+                </div>
+
+                <h1>
+                    Good times together.
+                    <span>Fair expenses, always.</span>
+                </h1>
+
+                <p class="hero-description">
+                    From weekend trips to everyday bills, FairShare helps
+                    your group split expenses, understand balances and
+                    settle up without the awkward calculations.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="button" href="login.html">
+                        Get started <span aria-hidden="true">→</span>
+                    </a>
+
+                    <a class="text-button" href="#how-it-works">
+                        See how it works <span aria-hidden="true">↓</span>
+                    </a>
+                </div>
+
+                <div class="trust-note">
+                    <span class="trust-check">✓</span>
+                    <span>Clear splits. Organized balances. Simpler settlements.</span>
+                </div>
+
+            </div>
+
+            <!-- Product preview -->
+            <div class="hero-visual">
+
+                <div class="visual-glow"></div>
+
+                <div class="floating-note note-top">
+                    <span class="note-icon">✓</span>
+                    <span>
+                        <strong>Split calculated</strong>
+                        <small>Everyone's share is clear</small>
+                    </span>
+                </div>
+
+                <div class="dashboard-preview">
+
+                    <div class="preview-topbar">
+                        <div class="window-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="preview-label">FAIRSHARE / OVERVIEW</span>
+                        <span class="preview-avatar">S</span>
+                    </div>
+
+                    <div class="preview-content">
+
+                        <div class="preview-heading">
+                            <div>
+                                <span class="preview-muted">YOUR GROUP</span>
+                                <h3>Weekend getaway</h3>
+                            </div>
+                            <span class="group-badge">3 members</span>
+                        </div>
+
+                        <div class="preview-stat">
+                            <div>
+                                <span class="preview-muted">Total expenses</span>
+                                <h2>₹3,000.00</h2>
+                            </div>
+                            <span class="stat-icon">₹</span>
+                        </div>
+
+                        <div class="preview-section-heading">
+                            <strong>Group balances</strong>
+                            <span>Example data</span>
+                        </div>
+
+                        <div class="balance-row">
+                            <div class="member-info">
+                                <span class="member-avatar avatar-one">A</span>
+                                <span>
+                                    <strong>Alex</strong>
+                                    <small>Gets back</small>
+                                </span>
+                            </div>
+                            <strong class="positive">+₹1,000</strong>
+                        </div>
+
+                        <div class="balance-row">
+                            <div class="member-info">
+                                <span class="member-avatar avatar-two">B</span>
+                                <span>
+                                    <strong>Blake</strong>
+                                    <small>Owes the group</small>
+                                </span>
+                            </div>
+                            <strong class="negative">−₹500</strong>
+                        </div>
+
+                        <div class="balance-row">
+                            <div class="member-info">
+                                <span class="member-avatar avatar-three">C</span>
+                                <span>
+                                    <strong>Casey</strong>
+                                    <small>Owes the group</small>
+                                </span>
+                            </div>
+                            <strong class="negative">−₹500</strong>
+                        </div>
+
+                        <div class="preview-settlement">
+                            <div class="settlement-icon">↗</div>
+                            <div>
+                                <strong>Settlement made simple</strong>
+                                <small>Find a practical way to clear balances.</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="floating-note note-bottom">
+                    <span class="note-icon note-icon-light">↔</span>
+                    <span>
+                        <strong>Fewer transfers</strong>
+                        <small>Less payment confusion</small>
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Feature strip -->
+        <section class="feature-strip">
+            <div class="container feature-strip-inner">
+                <div>
+                    <span class="strip-icon">↗</span>
+                    <span>Track shared expenses</span>
+                </div>
+                <div>
+                    <span class="strip-icon">÷</span>
+                    <span>Split bills fairly</span>
+                </div>
+                <div>
+                    <span class="strip-icon">⇄</span>
+                    <span>Simplify settlements</span>
+                </div>
+                <div>
+                    <span class="strip-icon">✓</span>
+                    <span>Keep payment history</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section container" id="features">
+
+            <div class="section-heading">
+                <span class="section-kicker">BUILT FOR SHARED MOMENTS</span>
+                <h2>Money matters, <span>made simpler.</span></h2>
+                <p>
+                    Everything your group needs to keep shared spending
+                    understandable and organized.
+                </p>
+            </div>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="feature-icon icon-green">↗</div>
+                    <h3>Shared expense tracking</h3>
+                    <p>
+                        Record group expenses and keep a clear history of
+                        who paid and how each expense was split.
+                    </p>
+                    <a href="login.html">Explore FairShare →</a>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon icon-mint">÷</div>
+                    <h3>Flexible bill splitting</h3>
+                    <p>
+                        Divide expenses equally or use custom amounts
+                        and percentages when everyone's share differs.
+                    </p>
+                    <a href="login.html">Split an expense →</a>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon icon-gold">⇄</div>
+                    <h3>Optimized settlements</h3>
+                    <p>
+                        See who owes whom and generate a practical
+                        settlement plan to reduce unnecessary transfers.
+                    </p>
+                    <a href="login.html">View settlements →</a>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- INTERACTIVE SETTLEMENT DEMO -->
+        <section class="live-demo" id="live-demo">
+            <div class="demo-container">
+
+                <div class="demo-intro">
+                    <span class="demo-eyebrow">✦ TRY IT YOURSELF</span>
+                    <h2>Split the bill.<br><span>Skip the awkward math.</span></h2>
+                    <p>Enter what everyone paid and see how FairShare works out who owes whom.</p>
+                </div>
+
+                <div class="demo-panel">
+                    <div class="demo-panel-header">
+                        <div>
+                            <span class="demo-label">SAMPLE GROUP</span>
+                            <h3>Weekend Getaway</h3>
+                        </div>
+                        <span class="demo-live-badge">
+                            <span class="demo-live-dot"></span>
+                            Interactive demo
+                        </span>
+                    </div>
+
+                    <div class="demo-people">
+                        <div class="demo-person">
+                            <div class="demo-avatar avatar-a">A</div>
+                            <label for="demo-alex">Alex <small>Paid (₹)</small></label>
+                            <input id="demo-alex" type="number" min="0" max="10000000" step="0.01" value="900"
+                                inputmode="decimal">
+                        </div>
+
+                        <div class="demo-person">
+                            <div class="demo-avatar avatar-b">B</div>
+                            <label for="demo-blake">Blake <small>Paid (₹)</small></label>
+                            <input id="demo-blake" type="number" min="0" max="10000000" step="0.01" value="0"
+                                inputmode="decimal">
+                        </div>
+
+                        <div class="demo-person">
+                            <div class="demo-avatar avatar-c">C</div>
+                            <label for="demo-casey">Casey <small>Paid (₹)</small></label>
+                            <input id="demo-casey" type="number" min="0" max="10000000" step="0.01" value="0"
+                                inputmode="decimal">
+                        </div>
+                    </div>
+
+                    <div class="demo-total-row">
+                        <span>Total expenses</span>
+                        <strong id="demo-total">₹900.00</strong>
+                    </div>
+
+                    <button type="button" class="demo-calculate-btn" id="demo-calculate">
+                        Calculate settlement <span>→</span>
+                    </button>
+
+                    <p class="demo-error" id="demo-error" role="alert" aria-live="polite"></p>
+
+                    <div class="demo-results" id="demo-results" aria-live="polite">
+                        <div class="demo-result-heading">
+                            <div>
+                                <span class="demo-label">YOUR SETTLEMENT PLAN</span>
+                                <h3>Here's how to settle up</h3>
+                            </div>
+                            <span class="demo-check-icon">✓</span>
+                        </div>
+
+                        <div class="demo-share-row">
+                            <span>Equal share per person</span>
+                            <strong id="demo-share">₹300.00</strong>
+                        </div>
+
+                        <div class="demo-payment-list" id="demo-payments"></div>
+
+                        <p class="demo-footnote" id="demo-footnote">
+                            Sample calculations only. No real payments are made.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <!-- END INTERACTIVE SETTLEMENT DEMO -->
+
+
+        <!-- How it works -->
+        <section class="how-section" id="how-it-works">
+            <div class="container how-layout">
+
+                <div class="how-copy">
+                    <span class="section-kicker">THREE SIMPLE STEPS</span>
+                    <h2>From shared spending to <span>settled balances.</span></h2>
+                    <p>
+                        Keep the group organized from the first expense
+                        to the final payment.
+                    </p>
+
+                    <a class="button" href="login.html">
+                        Start with FairShare <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <div class="steps">
+
+                    <article class="step">
+                        <span class="step-number">01</span>
+                        <div>
+                            <h3>Create a group</h3>
+                            <p>Bring your friends or group members together.</p>
+                        </div>
+                    </article>
+
+                    <article class="step">
+                        <span class="step-number">02</span>
+                        <div>
+                            <h3>Add and split expenses</h3>
+                            <p>Record who paid and calculate each person's share.</p>
+                        </div>
+                    </article>
+
+                    <article class="step">
+                        <span class="step-number">03</span>
+                        <div>
+                            <h3>Settle up</h3>
+                            <p>Check balances, record payments and review history.</p>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- About / CTA -->
+        <section class="closing-section container" id="about">
+            <div class="closing-card">
+                <div class="closing-decoration decoration-one"></div>
+                <div class="closing-decoration decoration-two"></div>
+
+                <span class="section-kicker">MEET FAIRSHARE</span>
+                <h2>Keep the memories.<br>Leave the money confusion behind.</h2>
+                <p>
+                    Make group expenses easier to understand, one shared
+                    bill at a time.
+                </p>
+
+                <a class="button button-white" href="login.html">
+                    Open FairShare <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+
+            <a class="brand footer-brand" href="index.html">
+                <span class="brand-icon">F</span>
+                <span>Fair<span class="brand-green">Share</span></span>
+            </a>
+
+            <p>
+                A student-built project for simpler shared expenses.
+            </p>
+
+            <span class="footer-copy">
+                © <span id="year">2026</span> FairShare
+            </span>
+
+        </div>
+    </footer>
+
+    <script>
+        "use strict";
+
+        // Keep the copyright year current.
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+
+        // Accessible mobile navigation menu.
+        const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+        const navLinks = document.getElementById("navLinks");
+
+        if (mobileMenuToggle && navLinks) {
+            mobileMenuToggle.addEventListener("click", function () {
+                const isOpen = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+                mobileMenuToggle.setAttribute("aria-expanded", String(!isOpen));
+                mobileMenuToggle.setAttribute(
+                    "aria-label",
+                    isOpen ? "Open navigation menu" : "Close navigation menu"
+                );
+                navLinks.classList.toggle("nav-links-open", !isOpen);
+            });
+
+            navLinks.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    navLinks.classList.remove("nav-links-open");
+                    mobileMenuToggle.setAttribute("aria-expanded", "false");
+                    mobileMenuToggle.setAttribute("aria-label", "Open navigation menu");
+                });
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    navLinks.classList.remove("nav-links-open");
+                    mobileMenuToggle.setAttribute("aria-expanded", "false");
+                    mobileMenuToggle.setAttribute("aria-label", "Open navigation menu");
+                }
+            });
+        }
+
+        // Select sections and cards for scroll animations.
+        let revealItems = document.querySelectorAll(
+            ".section-heading, .feature-card, .how-copy, .step, .closing-card, .demo-intro, .demo-panel"
+        );
+
+        // Add the reveal class to each selected element.
+        revealItems.forEach(function (item) {
+            item.classList.add("reveal");
+        });
+
+        // Reveal elements as they enter the visible screen.
+        if ("IntersectionObserver" in window) {
+
+            let observer = new IntersectionObserver(
+                function (entries) {
+
+                    entries.forEach(function (entry) {
+
+                        if (entry.isIntersecting) {
+
+                            entry.target.classList.add("visible");
+
+                            // Animate each element only once.
+                            observer.unobserve(entry.target);
+                        }
+                    });
+
+                },
+                {
+                    threshold: 0.15
+                }
+            );
+
+            revealItems.forEach(function (item) {
+                observer.observe(item);
+            });
+
+        } else {
+
+            // Fallback for older browsers.
+            revealItems.forEach(function (item) {
+                item.classList.add("visible");
+            });
+        }
+    </script>
+
+    <script>
+        (function () {
+            const people = [
+                { name: "Alex", inputId: "demo-alex" },
+                { name: "Blake", inputId: "demo-blake" },
+                { name: "Casey", inputId: "demo-casey" }
+            ];
+
+            const totalElement = document.getElementById("demo-total");
+            const shareElement = document.getElementById("demo-share");
+            const paymentsElement = document.getElementById("demo-payments");
+            const errorElement = document.getElementById("demo-error");
+            const calculateButton = document.getElementById("demo-calculate");
+
+            const money = amount =>
+                "₹" + amount.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+            function calculateSettlement() {
+                errorElement.textContent = "";
+                paymentsElement.replaceChildren();
+
+                const paid = [];
+
+                for (const person of people) {
+                    const input = document.getElementById(person.inputId);
+                    const rawValue = input.value.trim();
+                    const amount = Number(rawValue);
+
+                    if (
+                        rawValue === "" ||
+                        !Number.isFinite(amount) ||
+                        amount < 0 ||
+                        amount > 10000000
+                    ) {
+                        errorElement.textContent =
+                            "Enter a valid amount from ₹0 to ₹1,00,00,000 for each person.";
+                        input.focus();
+                        return;
+                    }
+
+                    paid.push({
+                        name: person.name,
+                        amount: Math.round((amount + Number.EPSILON) * 100)
+                    });
+                }
+
+                const total = paid.reduce((sum, person) => sum + person.amount, 0);
+                const share = total / paid.length;
+
+                totalElement.textContent = money(total / 100);
+                shareElement.textContent = money(share / 100);
+
+                // Positive balance = should receive money.
+                // Negative balance = should pay money.
+                const balances = paid.map(person => ({
+                    name: person.name,
+                    balance: person.amount - share
+                }));
+
+                const creditors = balances
+                    .filter(person => person.balance > 0.0001)
+                    .map(person => ({ ...person }));
+
+                const debtors = balances
+                    .filter(person => person.balance < -0.0001)
+                    .map(person => ({
+                        ...person,
+                        balance: -person.balance
+                    }));
+
+                const transactions = [];
+                let i = 0;
+                let j = 0;
+
+                // Match people who owe money with people who should receive it.
+                while (i < debtors.length && j < creditors.length) {
+                    const amount = Math.min(
+                        debtors[i].balance,
+                        creditors[j].balance
+                    );
+
+                    if (amount > 0.0001) {
+                        transactions.push({
+                            from: debtors[i].name,
+                            to: creditors[j].name,
+                            amount: Math.round(amount)
+                        });
+                    }
+
+                    debtors[i].balance -= amount;
+                    creditors[j].balance -= amount;
+
+                    if (debtors[i].balance < 0.0001) i++;
+                    if (creditors[j].balance < 0.0001) j++;
+                }
+
+                if (transactions.length === 0) {
+                    const message = document.createElement("div");
+                    message.className = "demo-no-payment";
+                    message.textContent =
+                        "Everyone is already balanced. No transfers are needed!";
+                    paymentsElement.appendChild(message);
+                    return;
+                }
+
+                transactions.forEach((transaction, index) => {
+                    const card = document.createElement("div");
+                    card.className = "demo-payment";
+                    card.style.animationDelay = (index * 80) + "ms";
+
+                    const info = document.createElement("div");
+                    info.className = "demo-payment-info";
+
+                    const arrow = document.createElement("span");
+                    arrow.className = "demo-payment-arrow";
+                    arrow.textContent = "→";
+
+                    const names = document.createElement("div");
+                    names.className = "demo-payment-names";
+
+                    const title = document.createElement("div");
+                    title.textContent = transaction.from + " pays " + transaction.to;
+
+                    const subtitle = document.createElement("small");
+                    subtitle.textContent = "Suggested transfer";
+
+                    names.append(title, subtitle);
+                    info.append(arrow, names);
+
+                    const amount = document.createElement("strong");
+                    amount.className = "demo-payment-amount";
+                    amount.textContent = money(transaction.amount / 100);
+
+                    card.append(info, amount);
+                    paymentsElement.appendChild(card);
+                });
+            }
+
+            calculateButton.addEventListener("click", calculateSettlement);
+
+            // Update the total while the visitor edits the amounts.
+            people.forEach(person => {
+                document.getElementById(person.inputId)
+                    .addEventListener("input", () => {
+                        const amounts = people.map(item =>
+                            Number(document.getElementById(item.inputId).value)
+                        );
+
+                        if (amounts.every(value =>
+                            Number.isFinite(value) && value >= 0 && value <= 10000000
+                        )) {
+                            const total = amounts.reduce((sum, value) => sum + value, 0);
+                            totalElement.textContent = money(total);
+                        }
+                    });
+            });
+
+            // Show the initial sample settlement as soon as the page opens.
+            calculateSettlement();
+        })();
+    </script>
+
+
+
+</body>
+
+</html>

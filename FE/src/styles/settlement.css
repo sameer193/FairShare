@@ -1,0 +1,278 @@
+/* Original FairShare CSS, scoped to this React layout. */
+
+    /* Settlement page only — existing JavaScript IDs and shared CSS are preserved. */
+    .original-settlement .settlement-page {
+
+      max-width: 1100px;
+    }
+
+
+    .original-settlement .settlement-hero {
+
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      margin-bottom: 22px;
+      border: 1px solid #dbe8e0;
+      border-radius: 22px;
+      background: linear-gradient(115deg, #fff 0%, #f5faf7 72%, #e7f4ec 100%);
+      box-shadow: 0 10px 30px rgba(18, 45, 33, .05);
+    }
+
+
+    .original-settlement .settlement-hero::after {
+
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      top: -125px;
+      right: -28px;
+      border: 1px solid rgba(27, 94, 74, .12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(27, 94, 74, .035), 0 0 0 38px rgba(27, 94, 74, .025);
+      pointer-events: none;
+    }
+
+
+    .original-settlement .settlement-kicker {
+
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      color: #17664f;
+      font: 600 11px var(--mono, monospace);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+
+    .original-settlement .settlement-kicker::before {
+
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2fa37c;
+      box-shadow: 0 0 0 4px #e6f4ed;
+    }
+
+
+    .original-settlement .settlement-hero h1 {
+
+      margin: 0 0 12px;
+      font-family: var(--display, sans-serif);
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      color: #172a21;
+    }
+
+
+    .original-settlement .settlement-hero p:last-child {
+
+      max-width: 720px;
+      margin: 0;
+      color: #63776c;
+      line-height: 1.65;
+    }
+
+
+    .original-settlement .settlement-plan {
+
+      margin-bottom: 18px;
+      padding: 25px;
+      border: 1px solid #dce8e1;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(18, 24, 20, .045);
+    }
+
+
+    .original-settlement .settlement-plan h2, .original-settlement .settlement-lower h2 {
+
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+
+    .original-settlement .section-mark {
+
+      display: inline-grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      flex: 0 0 29px;
+      border-radius: 9px;
+      background: #eaf6ef;
+      color: #17664f;
+      font-size: 15px;
+    }
+
+
+    .original-settlement .settlement-plan .settle-sub {
+
+      margin: 8px 0 19px;
+      color: #6b7c72;
+      line-height: 1.6;
+    }
+
+
+    .original-settlement .settlement-plan .slips {
+
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+
+    .original-settlement .settlement-plan .slip {
+
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid #dce9e1;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fff, #f7fbf8);
+      box-shadow: 0 4px 12px rgba(18, 45, 33, .035);
+      position: relative;
+      overflow: hidden;
+    }
+
+
+    .original-settlement .settlement-plan .slip::before {
+
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(#2fa37c, #17664f);
+    }
+
+
+    .original-settlement .settlement-plan .slip button, .original-settlement .settlement-plan .slips button {
+
+      width: 100%;
+      border-radius: 10px;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+
+    .original-settlement .settlement-plan .slip button:hover, .original-settlement .settlement-plan .slips button:hover {
+
+      transform: translateY(-1px);
+    }
+
+
+    .original-settlement .settlement-lower {
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+
+    .original-settlement .settlement-lower .card {
+
+      margin: 0;
+      min-width: 0;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(18, 24, 20, .045);
+    }
+
+
+    .original-settlement .settlement-lower .hint-line {
+
+      line-height: 1.6;
+    }
+
+
+    .original-settlement .settlement-lower .row {
+
+      gap: 12px;
+    }
+
+
+    .original-settlement .settlement-lower form>button {
+
+      width: 100%;
+      margin-top: 6px;
+    }
+
+
+    .original-settlement .settlement-lower input, .original-settlement .settlement-lower select {
+
+      border-radius: 10px;
+    }
+
+
+    .original-settlement .settlement-lower .ledger {
+
+      min-width: 0;
+    }
+
+
+    .original-settlement .settlement-lower .ledger .expense {
+
+      padding-top: 15px;
+      padding-bottom: 15px;
+    }
+
+
+    @media (max-width:760px) {
+
+      .original-settlement .settlement-hero {
+
+        padding: 25px 22px;
+      }
+
+
+      .original-settlement .settlement-plan {
+
+        padding: 20px;
+      }
+
+
+      .original-settlement .settlement-plan .slips, .original-settlement .settlement-lower {
+
+        grid-template-columns: 1fr;
+      }
+
+
+      .original-settlement .settlement-lower .card {
+
+        padding: 20px;
+      }
+
+    }
+
+
+    @media (max-width:480px) {
+
+      .original-settlement .settlement-hero h1 {
+
+        font-size: 2.15rem;
+      }
+
+
+      .original-settlement .settlement-plan .slip {
+
+        padding: 17px;
+      }
+
+
+      .original-settlement .settlement-lower .row {
+
+        flex-direction: column;
+      }
+
+    }
+
+  
