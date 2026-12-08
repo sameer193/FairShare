@@ -290,16 +290,25 @@ function getUsers() {
 
 // Find the user who is currently logged in.
 function findCurrentUser() {
+
   let sessionId = session.getItem(SESSION_KEY);
 
+  // Nobody is logged in.
   if (!sessionId) {
+
     return null;
   }
 
-  let user = readJSON(session, "FairShare-user", null);
+  let users = getUsers();
 
-  if (user && String(user.id) === String(sessionId)) {
-    return user;
+  for (let i = 0; i < users.length; i++) {
+
+    let user = users[i];
+
+    if (user.id === sessionId) {
+
+      return user;
+    }
   }
 
   return null;
@@ -392,7 +401,7 @@ function createGroup(name) {
 // Get the ID of the group currently selected.
 function getActiveGroupId() {
 
-  const value = session.getItem(ACTIVE_GROUP_KEY);
+  let value = session.getItem(ACTIVE_GROUP_KEY);
 
   if (value) {
 
@@ -498,191 +507,90 @@ function peekActiveGroup(user) {
 //
 // Negative balance:
 // Person needs to pay money.
-
 function computeBalances(group) {
 
-  // Store balances as whole paisa internally.
-  // This helps avoid floating-point calculation errors.
-  let balances = Object.create(null);
+  let balances = {};
 
-  // Step 1: Check group data.
-  if (!group || !Array.isArray(group.members)) {
-    return balances;
-  }
 
-  // Step 2: Initialize every valid member's balance.
+  // First give every member a balance of 0.
   for (let i = 0; i < group.members.length; i++) {
 
     let member = group.members[i];
 
-    if (
-      typeof member === "string" &&
-      member.trim() !== "" &&
-      !Object.prototype.hasOwnProperty.call(balances, member)
-    ) {
-      balances[member] = 0;
-    }
+    balances[member] = 0;
   }
 
-  // Convert an amount into whole paisa.
-  // Return null if the amount is invalid.
-  function toCents(value, allowZero) {
 
-    if (
-      value === null ||
-      value === undefined ||
-      String(value).trim() === ""
-    ) {
-      return null;
-    }
+  // Go through every expense.
+  for (let i = 0; i < group.expenses.length; i++) {
 
-    let number = Number(value);
-
-    if (!Number.isFinite(number) || number < 0) {
-      return null;
-    }
-
-    let cents = Math.round(round2(number) * 100);
-
-    if (!Number.isSafeInteger(cents)) {
-      return null;
-    }
-
-    if (!allowZero && cents <= 0) {
-      return null;
-    }
-
-    return cents;
-  }
-
-  // Step 3: Process expenses.
-  let expenses = Array.isArray(group.expenses)
-    ? group.expenses
-    : [];
-
-  for (let i = 0; i < expenses.length; i++) {
-
-    let expense = expenses[i];
-
-    if (!expense || typeof expense !== "object") {
-      continue;
-    }
+    let expense = group.expenses[i];
 
     let payer = expense.payer;
 
-    // The payer must be a member of this group.
-    if (!Object.prototype.hasOwnProperty.call(balances, payer)) {
-      continue;
-    }
-
-    let amountCents = toCents(expense.amount, false);
-
-    if (amountCents === null) {
-      continue;
-    }
+    let amount = expense.amount;
 
     let shares = expense.shares;
 
-    if (
-      !shares ||
-      typeof shares !== "object" ||
-      Array.isArray(shares)
-    ) {
-      continue;
+
+    // The person who paid gets credit.
+    if (balances[payer] !== undefined) {
+
+      balances[payer] = balances[payer] + amount;
     }
 
-    let shareMembers = Object.keys(shares);
-    let validShares = [];
-    let validExpense = shareMembers.length > 0;
 
-    // Validate all shares before applying the expense.
-    for (let j = 0; j < shareMembers.length; j++) {
+    // Subtract each person's share.
+    for (let member in shares) {
 
-      let member = shareMembers[j];
+      if (balances[member] !== undefined) {
 
-      if (!Object.prototype.hasOwnProperty.call(balances, member)) {
-        validExpense = false;
-        break;
+        balances[member] =
+          balances[member] - shares[member];
       }
-
-      let shareCents = toCents(shares[member], true);
-
-      if (shareCents === null) {
-        validExpense = false;
-        break;
-      }
-
-      validShares.push({
-        member: member,
-        cents: shareCents
-      });
-    }
-
-    // Do not partially process an invalid expense.
-    if (!validExpense) {
-      continue;
-    }
-
-    // The person who paid receives credit.
-    balances[payer] = balances[payer] + amountCents;
-
-    // Subtract each member's expense share.
-    for (let j = 0; j < validShares.length; j++) {
-
-      let item = validShares[j];
-
-      balances[item.member] =
-        balances[item.member] - item.cents;
     }
   }
 
-  // Step 4: Apply recorded payments.
-  let settlements = Array.isArray(group.settlements)
-    ? group.settlements
-    : [];
 
-  for (let i = 0; i < settlements.length; i++) {
+  // Now apply payments that have already been made.
+  for (let i = 0; i < group.settlements.length; i++) {
 
-    let settlement = settlements[i];
-
-    if (!settlement || typeof settlement !== "object") {
-      continue;
-    }
+    let settlement = group.settlements[i];
 
     let from = settlement.from;
+
     let to = settlement.to;
 
-    // Both people must exist in this group.
-    if (
-      !Object.prototype.hasOwnProperty.call(balances, from) ||
-      !Object.prototype.hasOwnProperty.call(balances, to) ||
-      from === to
-    ) {
-      continue;
+    let amount = settlement.amount;
+
+
+    // Person who paid gets credit.
+    if (balances[from] !== undefined) {
+
+      balances[from] =
+        balances[from] + amount;
     }
 
-    let amountCents = toCents(settlement.amount, false);
 
-    if (amountCents === null) {
-      continue;
+    // Person who received the payment gets lower balance.
+    if (balances[to] !== undefined) {
+
+      balances[to] =
+        balances[to] - amount;
     }
-
-    // The payer's debt decreases.
-    balances[from] = balances[from] + amountCents;
-
-    // The receiver's credit decreases.
-    balances[to] = balances[to] - amountCents;
   }
 
-  // Step 5: Convert whole paisa back to rupees.
-  for (let member of Object.keys(balances)) {
 
-    balances[member] = round2(balances[member] / 100);
+  // Round all balances to 2 decimal places.
+  for (let member in balances) {
+
+    balances[member] =
+      round2(balances[member]);
   }
+
 
   return balances;
 }
-
 
 
 // ================================================================
@@ -690,127 +598,17 @@ function computeBalances(group) {
 // ================================================================
 
 
-
 function recordSettlement(group, from, to, amount) {
 
-  // Step 1: Validate the group.
-  if (!group || !Array.isArray(group.members)) {
-    return {
-      ok: false,
-      msg: "The group data is not valid."
-    };
-  }
-
-  if (!Array.isArray(group.expenses)) {
-    group.expenses = [];
-  }
-
-  if (!Array.isArray(group.settlements)) {
-    group.settlements = [];
-  }
-
-  // Step 2: Both members must exist in this group.
-  if (
-    !group.members.includes(from) ||
-    !group.members.includes(to)
-  ) {
-    return {
-      ok: false,
-      msg: "Choose a payer and receiver from this group."
-    };
-  }
-
-  // Step 3: A person cannot pay themselves.
-  if (from === to) {
-    return {
-      ok: false,
-      msg: "Payer and receiver must be different people."
-    };
-  }
-
-  // Step 4: Validate the payment amount.
-  amount = Number(amount);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return {
-      ok: false,
-      msg: "Payment amount must be greater than zero."
-    };
-  }
-
-  amount = round2(amount);
-
-  let amountCents = Math.round(amount * 100);
-
-  if (amountCents <= 0) {
-    return {
-      ok: false,
-      msg: "Payment must be at least ₹0.01."
-    };
-  }
-
-  // Step 5: Calculate current balances.
-  let balances = computeBalances(group);
-
-  let fromBalance = balances[from] || 0;
-  let toBalance = balances[to] || 0;
-
-  // Negative balance means the person owes money.
-  if (fromBalance >= -0.004) {
-    return {
-      ok: false,
-      msg: from + " does not currently owe money."
-    };
-  }
-
-  // Positive balance means the person should receive money.
-  if (toBalance <= 0.004) {
-    return {
-      ok: false,
-      msg: to + " is not currently owed money."
-    };
-  }
-
-  // Step 6: Do not allow payments beyond outstanding balances.
-  let amountOwedByPayer =
-    Math.round(Math.abs(fromBalance) * 100);
-
-  let amountOwedToReceiver =
-    Math.round(toBalance * 100);
-
-  if (amountCents > amountOwedByPayer) {
-    return {
-      ok: false,
-      msg:
-        "Payment cannot exceed the amount " +
-        from +
-        " currently owes (" +
-        fmt(Math.abs(fromBalance)) +
-        ")."
-    };
-  }
-
-  if (amountCents > amountOwedToReceiver) {
-    return {
-      ok: false,
-      msg:
-        "Payment cannot exceed the amount " +
-        to +
-        " is owed (" +
-        fmt(toBalance) +
-        ")."
-    };
-  }
-
-  // Step 7: Save the payment only after validation.
   let settlement = {
+
     id: Date.now() + Math.floor(Math.random() * 1000),
 
     from: from,
 
     to: to,
 
-    amount: amount,
+    amount: round2(amount),
 
     date: new Date().toLocaleDateString(
       "en-IN",
@@ -821,14 +619,9 @@ function recordSettlement(group, from, to, amount) {
     )
   };
 
+
   group.settlements.push(settlement);
-
-  return {
-    ok: true,
-    settlement: settlement
-  };
 }
-
 
 
 // ================================================================
@@ -980,190 +773,145 @@ function optimizeSettlement(balances) {
 // 1. Equal
 // 2. Exact amount
 // 3. Percentage
-
 function buildShares(mode, amount, participants, inputs) {
 
-  // Step 1: Validate the bill amount.
-  amount = Number(amount);
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return {
-      ok: false,
-      msg: "Bill amount must be greater than zero."
-    };
-  }
+  // ------------------------------------------------------------
+  // EQUAL SPLIT
+  // ------------------------------------------------------------
 
-  amount = round2(amount);
-  let amountCents = Math.round(amount * 100);
-
-  if (amountCents <= 0) {
-    return {
-      ok: false,
-      msg: "Bill amount must be at least ₹0.01."
-    };
-  }
-
-  // Step 2: Validate participants.
-  if (!Array.isArray(participants) || participants.length === 0) {
-    return {
-      ok: false,
-      msg: "Select at least one person for the split."
-    };
-  }
-
-  for (let i = 0; i < participants.length; i++) {
-
-    if (
-      typeof participants[i] !== "string" ||
-      !participants[i].trim()
-    ) {
-      return {
-        ok: false,
-        msg: "Every participant must have a valid name."
-      };
-    }
-
-    for (let j = 0; j < i; j++) {
-      if (participants[j] === participants[i]) {
-        return {
-          ok: false,
-          msg: "A participant cannot be included more than once."
-        };
-      }
-    }
-  }
-
-  // Step 3: Check the selected split method.
-  if (
-    mode !== "equal" &&
-    mode !== "exact" &&
-    mode !== "percentage"
-  ) {
-    return {
-      ok: false,
-      msg: "Choose a valid split method."
-    };
-  }
-
-  // Step 4: Equal split.
-  // Distribute every paisa so that the total remains exact.
   if (mode === "equal") {
 
-    let baseCents = Math.floor(
-      amountCents / participants.length
-    );
+    let share =
+      round2(amount / participants.length);
 
-    let remainderCents =
-      amountCents -
-      baseCents * participants.length;
+    let shares = {};
 
-    let shares = Object.create(null);
-
-    for (let i = 0; i < participants.length; i++) {
-
-      let cents = baseCents;
-
-      if (i < remainderCents) {
-        cents = cents + 1;
-      }
-
-      shares[participants[i]] = cents / 100;
-    }
-
-    return {
-      ok: true,
-      shares: shares
-    };
-  }
-
-  // Step 5: Exact amount split.
-  // Every share must be a valid, non-negative number.
-  if (mode === "exact") {
-
-    let shares = Object.create(null);
-    let sumCents = 0;
 
     for (let i = 0; i < participants.length; i++) {
 
       let member = participants[i];
-      let rawValue = inputs ? inputs[member] : undefined;
-      let value = 0;
 
-      if (
-        rawValue !== undefined &&
-        rawValue !== null &&
-        String(rawValue).trim() !== ""
-      ) {
-        value = Number(rawValue);
+
+      // Give the last person the remaining amount.
+      // This avoids small decimal errors.
+      if (i === participants.length - 1) {
+
+        shares[member] =
+          round2(
+            amount -
+            share * (participants.length - 1)
+          );
+
+      } else {
+
+        shares[member] = share;
       }
-
-      if (!Number.isFinite(value) || value < 0) {
-        return {
-          ok: false,
-          msg: "Each exact share must be a valid amount of zero or more."
-        };
-      }
-
-      let cents = Math.round(round2(value) * 100);
-
-      shares[member] = cents / 100;
-      sumCents = sumCents + cents;
     }
 
-    // Compare whole paisa to avoid floating-point errors.
-    if (sumCents !== amountCents) {
+
+    return {
+
+      ok: true,
+
+      shares: shares
+    };
+  }
+
+
+  // ------------------------------------------------------------
+  // EXACT AMOUNT SPLIT
+  // ------------------------------------------------------------
+
+  if (mode === "exact") {
+
+    let shares = {};
+
+    let sum = 0;
+
+
+    for (let i = 0; i < participants.length; i++) {
+
+      let member = participants[i];
+
+      let value = parseFloat(inputs[member]);
+
+
+      if (!value) {
+
+        value = 0;
+      }
+
+
+      value = round2(value);
+
+      shares[member] = value;
+
+      sum = round2(sum + value);
+    }
+
+
+    // Exact shares must equal bill amount.
+    if (Math.abs(sum - amount) > 0.01) {
+
       return {
+
         ok: false,
+
         msg:
           "Exact shares add up to " +
-          fmt(sumCents / 100) +
+          fmt(sum) +
           ", but the bill is " +
           fmt(amount) +
           "."
       };
     }
 
+
     return {
+
       ok: true,
+
       shares: shares
     };
   }
 
-  // Step 6: Percentage split.
-  // Negative percentages are not allowed.
-  let percentages = Object.create(null);
+
+  // ------------------------------------------------------------
+  // PERCENTAGE SPLIT
+  // ------------------------------------------------------------
+
   let percentageSum = 0;
+
 
   for (let i = 0; i < participants.length; i++) {
 
     let member = participants[i];
-    let rawValue = inputs ? inputs[member] : undefined;
-    let percentage = 0;
 
-    if (
-      rawValue !== undefined &&
-      rawValue !== null &&
-      String(rawValue).trim() !== ""
-    ) {
-      percentage = Number(rawValue);
+    let percentage = parseFloat(inputs[member]);
+
+
+    if (!percentage) {
+
+      percentage = 0;
     }
 
-    if (!Number.isFinite(percentage) || percentage < 0) {
-      return {
-        ok: false,
-        msg: "Each percentage must be a valid value of zero or more."
-      };
-    }
 
-    percentages[member] = percentage;
-    percentageSum = percentageSum + percentage;
+    percentageSum =
+      percentageSum + percentage;
   }
+
 
   percentageSum = round2(percentageSum);
 
-  if (percentageSum !== 100) {
+
+  // Percentages must total 100.
+  if (Math.abs(percentageSum - 100) > 0.01) {
+
     return {
+
       ok: false,
+
       msg:
         "Percentages add up to " +
         percentageSum +
@@ -1171,55 +919,54 @@ function buildShares(mode, amount, participants, inputs) {
     };
   }
 
-  // Step 7: Calculate shares in whole paisa.
-  // Give leftover paisa to the largest fractional shares.
-  let shares = Object.create(null);
-  let fractionalShares = [];
-  let allocatedCents = 0;
+
+  let shares = {};
+
+  let runningTotal = 0;
+
 
   for (let i = 0; i < participants.length; i++) {
 
     let member = participants[i];
 
-    let exactCents =
-      amountCents * percentages[member] / 100;
+    let percentage =
+      parseFloat(inputs[member]);
 
-    let wholeCents = Math.floor(exactCents);
 
-    shares[member] = wholeCents / 100;
-    allocatedCents = allocatedCents + wholeCents;
+    if (!percentage) {
 
-    fractionalShares.push({
-      name: member,
-      fraction: exactCents - wholeCents,
-      order: i
-    });
-  }
-
-  fractionalShares.sort(function (a, b) {
-
-    if (b.fraction !== a.fraction) {
-      return b.fraction - a.fraction;
+      percentage = 0;
     }
 
-    return a.order - b.order;
-  });
 
-  let remainingCents = amountCents - allocatedCents;
+    // Give the last person the remaining amount.
+    if (i === participants.length - 1) {
 
-  for (let i = 0; i < remainingCents; i++) {
+      shares[member] =
+        round2(amount - runningTotal);
 
-    let member = fractionalShares[i].name;
+    } else {
 
-    shares[member] = round2(shares[member] + 0.01);
+      shares[member] =
+        round2(
+          (amount * percentage) / 100
+        );
+
+      runningTotal =
+        round2(
+          runningTotal + shares[member]
+        );
+    }
   }
 
+
   return {
+
     ok: true,
+
     shares: shares
   };
 }
-
 
 
 // ================================================================
@@ -1384,33 +1131,4 @@ function renderNavbar(user, currentPage, activeGroup) {
 
 
   box.innerHTML = html;
-}
-
-const API_BASE_URL = "https://fairshare-backend-orkq.onrender.com/api";
-
-// Send a request to the FairShare backend.
-async function apiRequest(endpoint, options = {}) {
-  const token = sessionStorage.getItem("FairShare-token");
-
-  const headers = {
-    "Content-Type": "application/json",
-    ...options.headers
-  };
-
-  if (token) {
-    headers.Authorization = "Bearer " + token;
-  }
-
-  const response = await fetch(API_BASE_URL + endpoint, {
-    ...options,
-    headers
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || "Backend request failed.");
-  }
-
-  return data;
 }
