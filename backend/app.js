@@ -12,6 +12,7 @@ const groupRoutes = require("./routes/groupRoutes");
 const memberRoutes = require("./routes/memberRoutes");
 const authRoutes = require("./routes/authRoutes");
 const settlementRoutes = require("./routes/settlementRoutes");
+const authV2Routes = require("./routes/authV2Routes");
 
 const protect = require("./middleware/authMiddleware");
 const AppError = require("./utils/AppError");
@@ -88,6 +89,18 @@ app.get("/api/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authLimiter, authRoutes);
+
+// FairShare 2.0 authentication routes
+// Development only until security testing is complete.
+
+if (require("./config/env").NODE_ENV === "development") {
+
+    app.use(
+        "/api/v2/auth",
+        authLimiter,
+        authV2Routes
+    );
+}
 
 // Protected routes
 app.use("/api/groups", protect, groupRoutes);
