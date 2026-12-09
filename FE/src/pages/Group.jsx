@@ -49,7 +49,7 @@ function Group() {
         <div className="original-group"><main className="page group-hub-page">
             <section className="group-hub-hero"><span className="group-hub-kicker">YOUR GROUP WORKSPACE</span><h1>{group.name}</h1><p>{group.description || "Manage this group's shared expenses."}</p></section>
             <p className="group-hub-stats-label">Group at a glance</p>
-            {(error || calculationError) && <p className="error-msg">{error || calculationError}</p>}
+            {(error || calculationError) && <p className="error-msg show">{error || calculationError}</p>}
             <div className="stat-grid group-hub-stats">{stats.map(([label, value]) => <div className="stat" key={label}><b>{loading || calculationError ? "—" : value}</b><small>{label}</small></div>)}</div>
             <section className="card group-hub-card"><h2>Explore your group</h2><div className="hub-grid">{tiles.map(([path, icon, title, text]) => <Link key={path} className="hub-tile" to={path}><span className="h-icon" aria-hidden="true">{icon}</span><b>{title}</b><span>{text}</span></Link>)}</div></section>
             <section className="card group-hub-card"><h2>Group members</h2><div className="chip-list">{group.members.map(name => <span className="chip" key={name}><span className="avatar">{name.charAt(0).toUpperCase()}</span>{name}</span>)}</div></section>

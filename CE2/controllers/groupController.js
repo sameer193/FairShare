@@ -1,12 +1,15 @@
 
 const Group = require("../models/Group");
 const User = require("../models/User");
+const Expense = require("../models/Expense");
+const Settlement = require("../models/Settlement");
+const { normalizeMemberList, memberHasFinancialRecords } = require("./financeHelpers");
 
 // CREATE a group
 
 const createGroup = async (req, res) => {
     try {
-        const { name, description, members } = req.body;
+        const { name, description, members } = req.body || {};
 
         if (typeof name !== "string" || !name.trim()) {
             return res.status(400).json({
@@ -42,12 +45,18 @@ const createGroup = async (req, res) => {
             });
         }
 
-        // Copy the supplied members to avoid modifying the request array.
-        const groupMembers = Array.isArray(members)
-            ? members.map(member =>
-                typeof member === "string" ? member.trim() : member
-            )
-            : [];
+        // Validate and deduplicate supplied members before prepending the creator.
+        let groupMembers = [];
+        if (members !== undefined) {
+            const { members: normalizedMembers, error } = normalizeMemberList(members);
+            if (error) {
+                return res.status(400).json({
+                    success: false,
+                    message: error
+                });
+            }
+            groupMembers = normalizedMembers;
+        }
 
         // Avoid adding the creator twice.
         const creatorAlreadyAdded = groupMembers.some(
@@ -151,10 +160,12 @@ const updateGroup = async (req, res) => {
         const allowedFields = ["name", "description", "members"];
         const updates = {};
 
+        const body = req.body || {};
+
         // Accept only fields that are allowed to change.
         for (const field of allowedFields) {
-            if (Object.prototype.hasOwnProperty.call(req.body, field)) {
-                updates[field] = req.body[field];
+            if (Object.prototype.hasOwnProperty.call(body, field)) {
+                updates[field] = body[field];
             }
         }
 
@@ -189,27 +200,41 @@ const updateGroup = async (req, res) => {
             });
         }
 
-        if (
-            updates.members !== undefined &&
-            (
-                !Array.isArray(updates.members) ||
-                !updates.members.every(
-                    member =>
-                        typeof member === "string" &&
-                        member.trim()
-                )
-            )
-        ) {
-            return res.status(400).json({
+        const existingGroup = await Group.findOne({
+            _id: req.params.id,
+            createdBy: req.user.userId
+        });
+
+        if (!existingGroup) {
+            return res.status(404).json({
                 success: false,
-                message: "Members must be an array of non-empty names."
+                message: "Group not found."
             });
         }
 
         if (updates.members !== undefined) {
-            updates.members = updates.members.map(
-                member => member.trim()
-            );
+            const { members: normalizedMembers, error } = normalizeMemberList(updates.members);
+            if (error) {
+                return res.status(400).json({
+                    success: false,
+                    message: error
+                });
+            }
+
+            const nextSet = new Set(normalizedMembers.map(member => member.toLowerCase()));
+            for (const existingMember of existingGroup.members) {
+                if (!nextSet.has(existingMember.trim().toLowerCase())) {
+                    const hasRecords = await memberHasFinancialRecords(existingGroup._id, existingMember);
+                    if (hasRecords) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "Cannot remove members who have existing expenses or payment records."
+                        });
+                    }
+                }
+            }
+
+            updates.members = normalizedMembers;
         }
 
         const group = await Group.findOneAndUpdate(
@@ -220,13 +245,6 @@ const updateGroup = async (req, res) => {
             { $set: updates },
             { new: true, runValidators: true }
         );
-
-        if (!group) {
-            return res.status(404).json({
-                success: false,
-                message: "Group not found."
-            });
-        }
 
         return res.status(200).json({
             success: true,
@@ -251,7 +269,7 @@ const updateGroup = async (req, res) => {
 
 const deleteGroup = async (req, res) => {
     try {
-        const group = await Group.findOneAndDelete({
+        const group = await Group.findOne({
             _id: req.params.id,
             createdBy: req.user.userId
         });
@@ -262,6 +280,21 @@ const deleteGroup = async (req, res) => {
                 message: "Group not found."
             });
         }
+
+        const idStr = group._id.toString();
+        const [hasExpense, hasSettlement] = await Promise.all([
+            Expense.exists({ groupId: idStr }),
+            Settlement.exists({ groupId: idStr })
+        ]);
+
+        if (hasExpense || hasSettlement) {
+            return res.status(400).json({
+                success: false,
+                message: "Cannot delete a group containing financial records."
+            });
+        }
+
+        await group.deleteOne();
 
         return res.status(200).json({
             success: true,

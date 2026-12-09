@@ -275,4 +275,11 @@
 
     }
 
+    .original-settlement .settlement-plan .settle-clear {
+
+      background: #f0f8f3;
+      color: #12664f;
+      border: 1px dashed #cfe7dc;
+    }
+
   

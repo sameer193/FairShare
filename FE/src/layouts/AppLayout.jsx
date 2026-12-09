@@ -22,7 +22,7 @@ function AppLayout() {
                             <Link key={path} className="nav-link" to={`/groups/${groupId}${path}`}>{label}</Link>
                         ))}
                     </nav>
-                    <Link to="/profile" className="avatar-link" style={{ background: "#2fa37c" }} aria-label="My profile">{user.name.charAt(0).toUpperCase()}</Link>
+                    <Link to="/profile" className="avatar-link" style={{ background: "#2fa37c" }} aria-label="My profile">{(user?.name?.trim() || "U").charAt(0).toUpperCase()}</Link>
                 </div>
             </header>
             <Outlet />

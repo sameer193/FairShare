@@ -17,7 +17,7 @@ function GroupLayout() {
         return () => { active = false; };
     }, [groupId]);
 
-    if (error) return <main className="page error-msg">{error}</main>;
+    if (error) return <main className="page"><p className="error-msg show">{error}</p></main>;
     if (!group || group._id !== groupId) return <main className="page">Loading group...</main>;
     return (
         <>

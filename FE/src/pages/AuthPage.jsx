@@ -59,7 +59,7 @@ function AuthPage() {
                         <p>Log in to see your groups and settle up.</p>
                         <div className="in-box"><input type="email" placeholder="Email" aria-label="Email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /><i className="bx bxs-user" /></div>
                         <div className="in-box"><input type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /><i className="bx bxs-lock-alt" /></div>
-                        <div className="field-error" role="alert">{loginError}</div>
+                        <div className={`field-error${loginError ? " show" : ""}`} role="alert">{loginError}</div>
                         <button type="submit" className="btn" disabled={loading}>{loading ? "Logging in..." : "Login"}</button>
                         <p><Link to="/">Back to FairShare home</Link></p>
                     </form>
@@ -72,7 +72,7 @@ function AuthPage() {
                         <div className="in-box"><input type="email" placeholder="Email" aria-label="Registration email" autoComplete="email" required value={newEmail} onChange={e => setNewEmail(e.target.value)} /><i className="bx bxs-envelope" /></div>
                         <div className="in-box"><input type="password" placeholder="Password (min 8 characters)" aria-label="New password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} /><i className="bx bxs-lock-alt" /></div>
                         <div className="in-box"><input type="password" placeholder="Confirm password" aria-label="Confirm password" autoComplete="new-password" required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /><i className="bx bxs-lock-alt" /></div>
-                        <div className="field-error" role="alert">{registerError}</div>
+                        <div className={`field-error${registerError ? " show" : ""}`} role="alert">{registerError}</div>
                         <button type="submit" className="btn" disabled={loading}>{loading ? "Creating..." : "Register"}</button>
                     </form>
                 </div>

@@ -5,8 +5,7 @@ import { calculateBalances, optimizeSettlement, formatMoney } from "../utils/cal
 import "../styles/balances.css";
 import "../styles/settlement.css";
 
-function Finances({ showSettlement = false }) {
-    const { group } = useOutletContext();
+function FinancesContent({ group, showSettlement = false }) {
     const [balances, setBalances] = useState({});
     const [payments, setPayments] = useState([]);
     const [expenseCount, setExpenseCount] = useState(0);
@@ -45,6 +44,9 @@ function Finances({ showSettlement = false }) {
         setError("");
         setRefresh(value => value + 1);
     }
+
+    const selectedFrom = group.members.includes(from) ? from : (group.members[0] || "");
+    const selectedTo = group.members.includes(to) ? to : (group.members[1] || group.members[0] || "");
 
     const transfers = optimizeSettlement(balances);
     let maxAbs = 1;
@@ -93,7 +95,7 @@ function Finances({ showSettlement = false }) {
     }
 
     if (loading) return <main className="page">Loading financial information...</main>;
-    if (dataError) return <main className="page"><p className="error-msg">{dataError}</p><button className="btn-primary-inline" onClick={reloadData}>Reload data</button></main>;
+    if (dataError) return <main className="page"><p className="error-msg show">{dataError}</p><button className="btn-primary-inline" onClick={reloadData}>Reload data</button></main>;
 
     if (!showSettlement) return (
         <div className="original-balances"><main className="page balances-page">
@@ -114,15 +116,15 @@ function Finances({ showSettlement = false }) {
     return (
         <div className="original-settlement"><main className="page settlement-page">
             <header className="settlement-hero"><p className="settlement-kicker">Group payments</p><h1>Settlement</h1><p>Clear shared expenses with fewer practical transfers. Confirm payments only after the money has actually moved.</p></header>
-            <p className="error-msg" role="alert">{error}</p>
+            <p className={`error-msg${error ? " show" : ""}`} role="alert">{error}</p>
             <section className="settlement-plan"><h2><span className="section-mark">↗</span>Optimized settlement plan</h2><p className="settle-sub">FairShare matches who owes with who should receive. Outstanding: {formatMoney(outstanding / 100)}.</p><div className="slips">
                 {transfers.length === 0 && <div className="settle-clear">{expenseCount === 0 ? "Add expenses to generate a settlement plan." : "✓ All settled — nobody owes anything."}</div>}
                 {transfers.map((transfer, index) => <div className="slip" key={`${transfer.from}-${transfer.to}-${index}`}><div className="route">{transfer.from} <span className="arrow">→</span> {transfer.to}</div><div className="pay">{formatMoney(transfer.amount)}</div><small>Transfer {index + 1} of {transfers.length}</small><button className="btn-mark-paid" type="button" disabled={saving} onClick={() => markPaid(transfer)}>Mark as paid</button></div>)}
             </div></section>
             <div className="settlement-lower">
                 <section className="card"><h2><span className="section-mark">₹</span>Record a payment</h2><p className="hint-line">Record a partial payment or a transfer made outside FairShare.</p>
-                    <form onSubmit={e => { e.preventDefault(); recordPayment(from, to, amount); }}>
-                        <div className="row"><div><label htmlFor="settle-from">Who paid</label><select id="settle-from" value={from} onChange={e => setFrom(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div><div><label htmlFor="settle-to">Who received it</label><select id="settle-to" value={to} onChange={e => setTo(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div></div>
+                    <form onSubmit={e => { e.preventDefault(); recordPayment(selectedFrom, selectedTo, amount); }}>
+                        <div className="row"><div><label htmlFor="settle-from">Who paid</label><select id="settle-from" value={selectedFrom} onChange={e => setFrom(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div><div><label htmlFor="settle-to">Who received it</label><select id="settle-to" value={selectedTo} onChange={e => setTo(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div></div>
                         <label htmlFor="settle-amount">Amount (₹)</label><input id="settle-amount" type="number" min="0.01" step="0.01" required placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} /><button className="btn-primary" disabled={saving || group.members.length < 2}>Record payment</button>
                     </form>
                 </section>
@@ -131,4 +133,10 @@ function Finances({ showSettlement = false }) {
         </main></div>
     );
 }
+
+function Finances({ showSettlement = false }) {
+    const { group } = useOutletContext();
+    return <FinancesContent key={group._id} group={group} showSettlement={showSettlement} />;
+}
+
 export default Finances;
