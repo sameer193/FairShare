@@ -95,10 +95,8 @@ router.post("/", async function (req, res) {
         }
 
         const idStr = group._id.toString();
-        const [expenses, existingSettlements] = await Promise.all([
-            Expense.find({ groupId: idStr }).lean(),
-            Settlement.find({ groupId: idStr }).lean()
-        ]);
+        const expenses = await Expense.find({ groupId: idStr });
+        const existingSettlements = await Settlement.find({ groupId: idStr });
 
         const balances = calculateGroupBalancesPaise(group.members, expenses, existingSettlements);
         const senderBalance = balances[canonicalFrom] || 0;

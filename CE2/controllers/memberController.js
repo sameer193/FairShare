@@ -106,13 +106,16 @@ const getMembers = async (req, res) => {
             });
         }
 
-        const members = groups.flatMap(group =>
-            group.members.map(name => ({
-                groupId: group._id,
-                groupName: group.name,
-                name
-            }))
-        );
+        const members = [];
+        for (const group of groups) {
+            for (const name of group.members) {
+                members.push({
+                    groupId: group._id,
+                    groupName: group.name,
+                    name
+                });
+            }
+        }
 
         return res.status(200).json({
             success: true,
@@ -264,10 +267,8 @@ const updateMember = async (req, res) => {
 
         // Keep expenses and settlements synchronized when a member is renamed.
         const idStr = group._id.toString();
-        const [expenses, settlements] = await Promise.all([
-            Expense.find({ groupId: idStr }),
-            Settlement.find({ groupId: idStr })
-        ]);
+        const expenses = await Expense.find({ groupId: idStr });
+        const settlements = await Settlement.find({ groupId: idStr });
 
         for (const expense of expenses) {
             let changed = false;

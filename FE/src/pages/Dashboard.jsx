@@ -6,39 +6,34 @@ import { calculateBalances, optimizeSettlement, formatMoney } from "../utils/cal
 import "../styles/dashboard.css";
 
 async function loadGroups() {
-    const [groupsResponse, expensesResponse] = await Promise.all([
-        api.get("/groups"),
-        api.get("/expenses")
-    ]);
+    const groupsResponse = await api.get("/groups");
+    const expensesResponse = await api.get("/expenses");
     const groups = groupsResponse.data.data;
     const allExpenses = expensesResponse.data.data;
-
-    const expensesByGroup = new Map();
-    for (const expense of allExpenses) {
-        const key = String(expense.groupId);
-        if (!expensesByGroup.has(key)) expensesByGroup.set(key, []);
-        expensesByGroup.get(key).push(expense);
-    }
-
-    const settlementResponses = await Promise.all(
-        groups.map(group => api.get("/settlements", { params: { groupId: group._id } }))
-    );
-
     let warning = "";
-    groups.forEach((group, index) => {
-        const expenses = expensesByGroup.get(String(group._id)) || [];
-        const payments = settlementResponses[index].data.data;
+
+    for (const group of groups) {
+        const settlementResponse = await api.get("/settlements", { params: { groupId: group._id } });
+        const expenses = allExpenses.filter(expense => String(expense.groupId) === String(group._id));
+        const payments = settlementResponse.data.data;
+
         let total = 0;
-        for (const expense of expenses) total += Math.round(expense.amount * 100);
+        for (const expense of expenses) {
+            total += Math.round(expense.amount * 100);
+        }
+
         group.spending = total / 100;
         group.expenseCount = expenses.length;
+
         try {
             group.transferCount = optimizeSettlement(calculateBalances(group.members, expenses, payments)).length;
         } catch (err) {
             group.transferCount = 0;
-            if (!warning) warning = `Some balance details for "${group.name}" could not be calculated: ${err.message}`;
+            if (!warning) {
+                warning = `Some balance details for "${group.name}" could not be calculated: ${err.message}`;
+            }
         }
-    });
+    }
 
     return { groups, warning };
 }

@@ -2,32 +2,30 @@ const Expense = require("../models/Expense");
 const Settlement = require("../models/Settlement");
 
 const MAX_PAISE = 1000000000;
+const MAX_MEMBER_NAME_LENGTH = 24;
 
-/**
- * Converts a non-negative currency value (up to 2 decimals) into integer paise.
- */
+// Convert a rupee amount (up to 2 decimal places) into integer paise.
 function toPaise(value) {
-    const text = typeof value === "number"
-        ? (Number.isFinite(value) ? String(value) : "")
-        : typeof value === "string"
-            ? value.trim()
-            : "";
+    let text = "";
+    if (typeof value === "number" && Number.isFinite(value)) {
+        text = String(value);
+    } else if (typeof value === "string") {
+        text = value.trim();
+    }
 
     if (!/^\d+(\.\d{1,2})?$/.test(text)) {
         return null;
     }
 
     const paise = Math.round(Number(text) * 100);
-    if (!Number.isSafeInteger(paise) || paise > MAX_PAISE) {
+    if (paise < 0 || paise > MAX_PAISE) {
         return null;
     }
 
     return paise;
 }
 
-/**
- * Matches a member name case-insensitively against Group.members and returns canonical casing.
- */
+// Find a member in Group.members (ignoring letter case) and return their saved name.
 function findCanonicalMember(members, candidate) {
     if (typeof candidate !== "string" || !candidate.trim()) {
         return null;
@@ -37,16 +35,14 @@ function findCanonicalMember(members, candidate) {
     return members.find(member => member.trim().toLowerCase() === target) || null;
 }
 
-/**
- * Validates and deduplicates (case-insensitively) an array of member display names.
- */
-function normalizeMemberList(rawMembers, { maxLength = 24 } = {}) {
+// Check that every member name is non-empty, <= 24 chars, and not repeated.
+function normalizeMemberList(rawMembers) {
     if (!Array.isArray(rawMembers)) {
         return { error: "Members must be an array." };
     }
 
     const normalized = [];
-    const seen = new Set();
+    const seenNames = [];
 
     for (const raw of rawMembers) {
         if (typeof raw !== "string" || !raw.trim()) {
@@ -54,32 +50,30 @@ function normalizeMemberList(rawMembers, { maxLength = 24 } = {}) {
         }
 
         const clean = raw.trim();
-        if (clean.length > maxLength) {
-            return { error: `Member name cannot exceed ${maxLength} characters.` };
+        if (clean.length > MAX_MEMBER_NAME_LENGTH) {
+            return { error: `Member name cannot exceed ${MAX_MEMBER_NAME_LENGTH} characters.` };
         }
 
         const key = clean.toLowerCase();
-        if (seen.has(key)) {
+        if (seenNames.includes(key)) {
             return { error: "Duplicate member names are not allowed." };
         }
 
-        seen.add(key);
+        seenNames.push(key);
         normalized.push(clean);
     }
 
     return { members: normalized };
 }
 
-/**
- * Validates participants belong to the group without duplicates and sum to amountPaise.
- */
+// Validate participants belong to the group, appear once, and add up to amountPaise.
 function validateExpenseParticipants(groupMembers, amountPaise, participantList) {
     if (!Array.isArray(participantList) || participantList.length === 0) {
         return { error: "At least one participant is required." };
     }
 
     const normalized = [];
-    const seen = new Set();
+    const seenParticipants = [];
     let shareSum = 0;
 
     for (const participant of participantList) {
@@ -93,10 +87,10 @@ function validateExpenseParticipants(groupMembers, amountPaise, participantList)
         }
 
         const key = canonicalId.toLowerCase();
-        if (seen.has(key)) {
+        if (seenParticipants.includes(key)) {
             return { error: `Duplicate participant "${canonicalId}" is not allowed.` };
         }
-        seen.add(key);
+        seenParticipants.push(key);
 
         const sharePaise = toPaise(participant.shareAmount);
         if (sharePaise === null) {
@@ -117,60 +111,51 @@ function validateExpenseParticipants(groupMembers, amountPaise, participantList)
     return { participants: normalized };
 }
 
-/**
- * Computes net integer-paise balances for a group's members from expenses and settlements.
- */
+// Calculate net balances (in paise) for every member of a group.
 function calculateGroupBalancesPaise(members, expenses, settlements) {
-    const balances = Object.create(null);
-    const canonicalByLower = Object.create(null);
+    const balances = {};
 
     for (const member of members) {
         balances[member] = 0;
-        canonicalByLower[member.trim().toLowerCase()] = member;
     }
 
     for (const expense of expenses) {
-        const payerKey = canonicalByLower[String(expense.paidBy).trim().toLowerCase()];
+        const payer = findCanonicalMember(members, expense.paidBy);
         const amountPaise = Math.round(Number(expense.amount) * 100);
-        if (payerKey) {
-            balances[payerKey] += amountPaise;
+        if (payer) {
+            balances[payer] += amountPaise;
         }
 
-        for (const participant of expense.participants || []) {
-            const memberKey = canonicalByLower[String(participant.memberId).trim().toLowerCase()];
-            if (memberKey) {
-                balances[memberKey] -= Math.round(Number(participant.shareAmount) * 100);
+        const list = expense.participants || [];
+        for (const participant of list) {
+            const member = findCanonicalMember(members, participant.memberId);
+            if (member) {
+                balances[member] -= Math.round(Number(participant.shareAmount) * 100);
             }
         }
     }
 
     for (const settlement of settlements) {
-        const fromKey = canonicalByLower[String(settlement.from).trim().toLowerCase()];
-        const toKey = canonicalByLower[String(settlement.to).trim().toLowerCase()];
+        const sender = findCanonicalMember(members, settlement.from);
+        const receiver = findCanonicalMember(members, settlement.to);
         const amountPaise = Math.round(Number(settlement.amount) * 100);
-        if (fromKey) {
-            balances[fromKey] += amountPaise;
+        if (sender) {
+            balances[sender] += amountPaise;
         }
-        if (toKey) {
-            balances[toKey] -= amountPaise;
+        if (receiver) {
+            balances[receiver] -= amountPaise;
         }
     }
 
     return balances;
 }
 
-/**
- * Returns true if the given member name is referenced in any group expense or settlement.
- */
+// Return true if a member is referenced in any expense or settlement for this group.
 async function memberHasFinancialRecords(groupId, memberName) {
     const target = memberName.trim().toLowerCase();
     const idStr = String(groupId);
 
-    const [expenses, settlements] = await Promise.all([
-        Expense.find({ groupId: idStr }).select("paidBy participants.memberId").lean(),
-        Settlement.find({ groupId: idStr }).select("from to").lean()
-    ]);
-
+    const expenses = await Expense.find({ groupId: idStr });
     for (const expense of expenses) {
         if (String(expense.paidBy).trim().toLowerCase() === target) {
             return true;
@@ -182,6 +167,7 @@ async function memberHasFinancialRecords(groupId, memberName) {
         }
     }
 
+    const settlements = await Settlement.find({ groupId: idStr });
     for (const settlement of settlements) {
         if (
             String(settlement.from).trim().toLowerCase() === target ||

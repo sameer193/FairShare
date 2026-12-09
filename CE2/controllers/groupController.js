@@ -164,7 +164,7 @@ const updateGroup = async (req, res) => {
 
         // Accept only fields that are allowed to change.
         for (const field of allowedFields) {
-            if (Object.prototype.hasOwnProperty.call(body, field)) {
+            if (body[field] !== undefined) {
                 updates[field] = body[field];
             }
         }
@@ -221,9 +221,11 @@ const updateGroup = async (req, res) => {
                 });
             }
 
-            const nextSet = new Set(normalizedMembers.map(member => member.toLowerCase()));
             for (const existingMember of existingGroup.members) {
-                if (!nextSet.has(existingMember.trim().toLowerCase())) {
+                const stillInGroup = normalizedMembers.some(
+                    member => member.toLowerCase() === existingMember.trim().toLowerCase()
+                );
+                if (!stillInGroup) {
                     const hasRecords = await memberHasFinancialRecords(existingGroup._id, existingMember);
                     if (hasRecords) {
                         return res.status(400).json({
@@ -282,12 +284,10 @@ const deleteGroup = async (req, res) => {
         }
 
         const idStr = group._id.toString();
-        const [hasExpense, hasSettlement] = await Promise.all([
-            Expense.exists({ groupId: idStr }),
-            Settlement.exists({ groupId: idStr })
-        ]);
+        const existingExpense = await Expense.findOne({ groupId: idStr });
+        const existingSettlement = await Settlement.findOne({ groupId: idStr });
 
-        if (hasExpense || hasSettlement) {
+        if (existingExpense || existingSettlement) {
             return res.status(400).json({
                 success: false,
                 message: "Cannot delete a group containing financial records."

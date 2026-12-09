@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Clear stale client session on 401 responses from protected endpoints
+// Clear stale session in localStorage if a protected request returns 401
 api.interceptors.response.use(
     (response) => response,
     (error) => {
@@ -30,7 +30,9 @@ api.interceptors.response.use(
         if (error.response?.status === 401 && !isAuthEndpoint) {
             localStorage.removeItem("fairshare_user");
             localStorage.removeItem("fairshare_token");
-            window.dispatchEvent(new Event("fairshare:unauthorized"));
+            if (window.location.pathname !== "/login") {
+                window.location.href = "/login";
+            }
         }
 
         return Promise.reject(error);

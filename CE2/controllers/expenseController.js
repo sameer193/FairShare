@@ -372,8 +372,12 @@ const updateExpense = async (req, res) => {
             updates.participants = normalizedParticipants;
         }
 
-        // Apply the update
-        Object.assign(expense, updates);
+        // Apply the update field by field
+        if (updates.description !== undefined) expense.description = updates.description;
+        if (updates.amount !== undefined) expense.amount = updates.amount;
+        if (updates.paidBy !== undefined) expense.paidBy = updates.paidBy;
+        if (updates.splitType !== undefined) expense.splitType = updates.splitType;
+        if (updates.participants !== undefined) expense.participants = updates.participants;
         await expense.save();
 
         return res.status(200).json({
