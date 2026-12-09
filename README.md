@@ -1,200 +1,123 @@
-# FairShare — Dynamic Split-Bill Settlement Optimizer
 
-FairShare is a full-stack group expense management application. It helps users create groups, record shared expenses, track balances, and manage settlements between members.
+---
 
-The main objective is to reduce the **number of transactions required to settle debts** using a greedy max-creditor/max-debtor matching approach.
+## React Application Routes (`FE/`)
 
-## Features
+| Route | Access | Page Component | Purpose |
+| --- | --- | --- | --- |
+| `/` | Public | `Landing.jsx` | Hero preview, feature overview, live 3-person settlement demo |
+| `/login` | Public | `AuthPage.jsx` | Sign-in form with sliding brand panel |
+| `/register` | Public | `AuthPage.jsx` | Account creation form (min 8-char password + confirmation) |
+| `/dashboard` | Protected | `Dashboard.jsx` | Spending overview stats, create group, group cards |
+| `/profile` | Protected | `Profile.jsx` | Account details and logout |
+| `/groups/:groupId` | Protected | `GroupLayout` + `Group.jsx` | Group summary stats, workspace tiles, member chips, delete group |
+| `/groups/:groupId/members` | Protected | `Members.jsx` | Single or comma-separated batch member management |
+| `/groups/:groupId/expense/:expenseId?` | Protected | `Expense.jsx` | Add or edit expenses (`equal`, `exact`, `percentage`) |
+| `/groups/:groupId/ledger` | Protected | `Ledger.jsx` | Expense history with share details, edit, and delete |
+| `/groups/:groupId/balances` | Protected | `Finances.jsx` | Horizontal diverging bar chart of net member balances |
+| `/groups/:groupId/settlement` | Protected | `Finances.jsx` | Greedy settlement slips, manual payment form, payment history & undo |
 
-- User registration and login
-- Create and manage groups
-- Add and manage group members
-- Record and split group expenses
-- View expenses and transaction history
-- Track balances between members
-- Record and manage settlements
-- Backend API with authentication
+---
 
-## Technologies Used
+## How to Run Locally
 
-### Frontend
-- HTML
-- CSS
-- Vanilla JavaScript
+### Prerequisites
+- Node.js (v18+ recommended; tested on v24.18.0) and npm
+- MongoDB running locally (`mongodb://127.0.0.1:27017`) or a MongoDB Atlas connection string
 
-### Backend
-- Node.js
-- Express.js
-- REST APIs
-- JWT authentication
-
-### Database
-- MongoDB
-- Mongoose
-
-### Development and Testing
-- Visual Studio Code
-- Thunder Client
-- Git and GitHub
-
-## Project Structure
-
-```text
-FairShare/
-├── frontend/
-│   ├── balances.html
-│   ├── balances.js
-│   ├── core.js
-│   ├── dashboard.html
-│   ├── dashboard.js
-│   ├── expense.html
-│   ├── expense.js
-│   ├── group.html
-│   ├── group.js
-│   ├── index.html
-│   ├── landing.css
-│   ├── ledger.html
-│   ├── ledger.js
-│   ├── login.html
-│   ├── members.html
-│   ├── members.js
-│   ├── profile.html
-│   ├── profile.js
-│   ├── settlement.html
-│   ├── settlement.js
-│   └── style.css
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── .env
-│   ├── .gitignore
-│   ├── package.json
-│   ├── package-lock.json
-│   └── server.js
-└── README.md
-```
-
-## Pages
-
-- `index.html` — Landing page and product overview
-- `login.html` — User registration and login
-- `dashboard.html` — Dashboard and group selection
-- `group.html` — Group overview and statistics
-- `members.html` — Manage group members
-- `expense.html` — Add and split expenses
-- `ledger.html` — View and manage expenses
-- `balances.html` — View member balances
-- `settlement.html` — Settlement plan and payment history
-- `profile.html` — User profile and logout
-
-## Backend Architecture
-
-The backend follows a modular structure:
-
-- **Config:** Database and application configuration
-- **Models:** Define the structure of stored data
-- **Routes:** Define API endpoints
-- **Controllers:** Handle request processing and application logic
-- **Middleware:** Handle authentication and other request checks
-- **server.js:** Starts the backend server
-
-The frontend sends HTTP requests to the Express backend. The backend processes requests, interacts with MongoDB through Mongoose, and returns responses to the frontend.
-
-## API Endpoints
-
-### Authentication
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Log in a user |
-
-### Groups
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/groups` | Create a group |
-| GET | `/api/groups` | Get groups |
-| GET | `/api/groups/:id` | Get a group by ID |
-| PUT | `/api/groups/:id` | Update a group |
-| DELETE | `/api/groups/:id` | Delete a group |
-
-### Expenses
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/expenses` | Create an expense |
-| GET | `/api/expenses` | Get expenses |
-| GET | `/api/expenses/:id` | Get an expense by ID |
-| PUT | `/api/expenses/:id` | Update an expense |
-| DELETE | `/api/expenses/:id` | Delete an expense |
-
-The expenses endpoint can use a `groupId` query parameter to filter expenses by group.
-
-### Settlements
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/settlements` | Create a settlement |
-| GET | `/api/settlements` | Get settlements |
-| DELETE | `/api/settlements/:id` | Delete a settlement |
-
-Settlement requests can use `groupId` to identify the relevant group.
-
-## How to Run the Project
-
-### 1. Clone the repository
+### 1. Start the Backend (`CE2/` or `backend/`)
 
 ```bash
-git clone https://github.com/sameer193/FairShare.git
-cd FairShare
+cd CE2
+npm ci
 ```
 
-### 2. Set up the backend
+Create `CE2/.env` (never commit `.env`):
+
+```env
+PORT=5000
+MONGO_URL=mongodb://127.0.0.1:27017
+MONGO_DB_NAME=fairshare_eval
+JWT_SECRET=replace_with_a_long_random_secret
+```
 
 ```bash
-cd backend
-npm install
+node server.js
+# or for watch mode: npm start
 ```
 
-Configure the required environment variables in `backend/.env`, including the MongoDB connection string and any authentication settings required by the backend.
+Backend URL: `http://localhost:5000` (health check: `http://localhost:5000/api/health`)
 
-Do not commit secrets or database credentials to GitHub.
+### 2. Start the React Frontend (`FE/`)
 
-### 3. Start the backend
+Open a second terminal:
 
-Run the start command defined in `backend/package.json`. If no start script is configured, use the appropriate Node.js command for `server.js`.
+```bash
+cd FE
+npm ci
+```
 
-### 4. Start the frontend
+Create `FE/.env`:
 
-Open `index.html` using VS Code Live Server or another local web server.
+```env
+VITE_API_URL=http://localhost:5000/api
+```
 
-Make sure the frontend is configured to communicate with the correct backend URL.
+```bash
+npm run dev
+```
 
-## API Testing
+Frontend URL: `http://localhost:5173`
 
-The backend APIs can be tested using Thunder Client in Visual Studio Code.
+### 3. Lint & Production Build Verification
 
-Testing includes:
+```bash
+cd FE
+npm run lint
+npm run build
+```
 
-- User registration and login
-- Creating and retrieving groups
-- Creating, updating, and deleting expenses
-- Retrieving group expenses using `groupId`
-- Creating and deleting settlements
-- Checking authentication and API error responses
+The production bundle is generated in `FE/dist/`.
 
-## Project Objective
+### Running Legacy Editions (`frontend/` or `CE1/`)
+- **`CE1/` (Standalone Prototype):** Open `CE1/index.html` with VS Code Live Server or a static server. No backend required; all accounts and groups persist in `localStorage`.
+- **`frontend/` (Original Full-Stack Vanilla UI):** Serve `frontend/index.html` with a local static server. Update `API_BASE_URL` in `frontend/core.js` and `frontend/login.html` if pointing to `http://localhost:5000/api` instead of the deployed Render URL.
 
-FairShare aims to simplify group expense management by organizing shared expenses, calculating member balances, and helping group members settle their debts with fewer transactions.
+---
 
-## Future Improvements
+## Project Evolution
 
-- Improve input validation and error handling
-- Add expense summaries and reports
-- Improve security and access control
-- Add notifications for expenses and settlements
-- Improve the user interface and user experience
+```mermaid
+flowchart LR
+    P1["CE1/ (Phase 1): Standalone HTML/CSS/JS + localStorage"] --> P2["frontend/ + backend/: Multi-page Vanilla JS + Express/MongoDB"]
+    P2 --> P3["FE/ + CE2/: React 19 + Vite SPA + MVC Express API"]
+```
+
+---
+
+## Screenshots
+
+> Add screenshots of your live app (`http://localhost:5173`) here — tip: paste PNGs directly into GitHub's web editor for `README.md` to host them via `github.com/user-attachments/assets/...` without adding extra image files to Git.
+
+| Landing & Interactive Demo | Dashboard & Groups |
+| --- | --- |
+| *Add Landing screenshot URL* | *Add Dashboard screenshot URL* |
+
+| Member Balances | Greedy Settlement Plan |
+| --- | --- |
+| *Add Balances screenshot URL* | *Add Settlement screenshot URL* |
+
+---
+
+## Scope & Known Implementation Notes
+
+- **Creator-Owned Groups:** Groups are scoped to `createdBy: req.user.userId`; members are tracked by display name inside `Group.members` rather than linked user accounts.
+- **Manual Payment Recording:** FairShare calculates and logs settlements manually and does not integrate real payment gateways.
+- **Deletion & Guard Rails:** Member removal checks against existing expenses/settlements and group deletion checks are enforced in the React frontend (`FE/`); adding cascading or strict server-side integrity guards is planned future work.
+- **Profile Metadata:** `POST /api/auth/login` currently returns `{ id, name, email }`, so `Member since` displays `Not available` on `/profile` unless `createdAt` is included in the login payload, and the `.profile-avatar` circle on `/profile` does not yet specify a fill color.
+
+---
+
+## Team
+
+Developed as a three-member university project by **Sameer**, **Karan Goyal**, and **Harman Arora**.
