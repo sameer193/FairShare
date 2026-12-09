@@ -8,7 +8,11 @@ function ExpenseForm({ group, oldExpense }) {
     const navigate = useNavigate();
     const [description, setDescription] = useState(oldExpense ? oldExpense.description : "");
     const [amount, setAmount] = useState(oldExpense ? String(oldExpense.amount) : "");
-    const [paidBy, setPaidBy] = useState(oldExpense ? oldExpense.paidBy : group.members[0] || "");
+    const [paidBy, setPaidBy] = useState(
+        oldExpense
+            ? (group.members.includes(oldExpense.paidBy) ? oldExpense.paidBy : "")
+            : (group.members[0] || "")
+    );
     const [splitType, setSplitType] = useState(oldExpense && oldExpense.splitType !== "equal" ? "exact" : "equal");
     const [members, setMembers] = useState(() => {
         const list = [];
@@ -47,13 +51,13 @@ function ExpenseForm({ group, oldExpense }) {
                 <section className="expense-form-card"><div className="expense-card-heading"><span className="expense-heading-icon" aria-hidden="true">₹</span><div><h2>Expense details</h2><p>Enter the bill information and choose how everyone shares it.</p></div></div>
                     <form id="expense-form" onSubmit={handleSubmit}>
                         <label htmlFor="exp-desc">Description</label><input id="exp-desc" placeholder="e.g. Dinner at Sagar Ratna" maxLength={200} required value={description} onChange={e => setDescription(e.target.value)} />
-                        <div className="expense-form-row"><div><label htmlFor="exp-amount">Amount (₹)</label><input id="exp-amount" type="number" step="0.01" min="0.01" placeholder="0.00" required value={amount} onChange={e => setAmount(e.target.value)} /></div><div><label htmlFor="exp-payer">Paid by</label><select id="exp-payer" value={paidBy} onChange={e => setPaidBy(e.target.value)}>{group.members.map(name => <option key={name}>{name}</option>)}</select></div></div>
+                        <div className="expense-form-row"><div><label htmlFor="exp-amount">Amount (₹)</label><input id="exp-amount" type="number" step="0.01" min="0.01" placeholder="0.00" required value={amount} onChange={e => setAmount(e.target.value)} /></div><div><label htmlFor="exp-payer">Paid by</label><select id="exp-payer" value={paidBy} onChange={e => setPaidBy(e.target.value)}>{!group.members.includes(paidBy) && <option value="" disabled>Select valid payer</option>}{group.members.map(name => <option key={name}>{name}</option>)}</select></div></div>
                         <span className="expense-section-label">Split among</span><p className="hint-line">Untick anyone who isn't part of this bill.</p><div className="expense-participant-panel"><div className="participant-list" id="participant-list">{members.map((member, index) => <label key={member.name} className="participant-chip"><input type="checkbox" checked={member.selected} onChange={() => toggleMember(index)} />{member.name}</label>)}</div></div>
                         <span className="expense-section-label">Split method</span><div className="segmented" role="group" aria-label="Split method">{[["equal", "Equal"], ["exact", "Exact ₹"], ["percentage", "Percent %"]].map(([type, label]) => <button type="button" key={type} className={type === splitType ? "active" : ""} aria-pressed={type === splitType} onClick={() => setSplitType(type)}>{label}</button>)}</div>
                         {oldExpense?.splitType === "percentage" && <p className="hint-line">Original percentages were not stored; saved shares are loaded as exact amounts.</p>}
                         <div className="split-inputs">{splitType !== "equal" && members.map((member, index) => member.selected && <div key={member.name}><label htmlFor={`share-${index}`}>{member.name}</label><input id={`share-${index}`} type="number" min="0" step="0.01" max={splitType === "percentage" ? 100 : undefined} placeholder={splitType === "exact" ? "Amount (₹)" : "Percentage (%)"} required value={member.value} onChange={e => updateShare(index, e.target.value)} /></div>)}</div>
                         <div className="split-hint">{splitType === "equal" ? "The amount is divided equally." : splitType === "exact" ? "Shares must add up to the expense amount." : "Percentages must add up to 100%."}</div>
-                        <div className="error-msg" role="alert">{error}</div><button className="btn-primary" disabled={loading}>{loading ? "Saving..." : oldExpense ? "Update expense" : "Add expense"}</button><Link className="btn-ghost" to={`/groups/${group._id}/ledger`}>Cancel</Link>
+                        <div className={`error-msg${error ? " show" : ""}`} role="alert">{error}</div><button className="btn-primary" disabled={loading}>{loading ? "Saving..." : oldExpense ? "Update expense" : "Add expense"}</button><Link className="btn-ghost" to={`/groups/${group._id}/ledger`}>Cancel</Link>
                     </form>
                 </section>
                 <aside className="expense-side-card"><span className="expense-kicker">QUICK GUIDE</span><h2>Split it your way</h2><p className="expense-side-lead">Choose the method that matches how your group shared the bill.</p>{[["Equal split", "Everyone selected pays the same share, with rounding handled by FairShare."], ["Exact amounts", "Enter each person's share when the bill wasn't divided evenly."], ["Percentage split", "Assign a percentage to each selected person. The total must add up to 100%."]].map(([title, text], index) => <div className="expense-step" key={title}><span className="expense-step-number">0{index + 1}</span><div><strong>{title}</strong><span>{text}</span></div></div>)}<div className="expense-side-note"><strong>Tip:</strong> Check the selected participants and split amounts before saving.</div></aside>
@@ -79,7 +83,7 @@ function Expense() {
         fetchExpense(); return () => { active = false; };
     }, [expenseId, group._id]);
     if (expenseId && (!result || result.id !== expenseId)) return <main className="page">Loading expense...</main>;
-    if (expenseId && result.error) return <main className="page error-msg">{result.error}</main>;
+    if (expenseId && result.error) return <main className="page"><p className="error-msg show">{result.error}</p></main>;
     return <ExpenseForm key={`${group._id}-${expenseId || "new"}`} group={group} oldExpense={expenseId ? result.expense : null} />;
 }
 export default Expense;

@@ -43,7 +43,7 @@ function Ledger() {
         <div className="original-ledger"><main className="page ledger-page">
             <section className="ledger-hero"><span className="ledger-kicker">GROUP EXPENSE HISTORY</span><h1>Expense ledger</h1><p>Every bill logged for this group, with the most recent expenses first.</p></section>
             <div className="ledger-summary"><div className="ledger-summary-item"><span>Recorded bills</span><strong>{expenses.length}</strong></div><div className="ledger-summary-item"><span>Total recorded</span><strong>{formatMoney(total / 100)}</strong></div><div className="ledger-summary-item"><span>Newest entry</span><strong>{newest}</strong></div></div>
-            <Link className="btn-primary-inline" to={`/groups/${group._id}/expense`}>Add expense</Link><p className="error-msg">{error}</p>
+            <Link className="btn-primary-inline" to={`/groups/${group._id}/expense`}>Add expense</Link><p className={`error-msg${error ? " show" : ""}`}>{error}</p>
             <section className="card ledger-list-card"><div className="ledger">{loading ? <p>Loading expenses...</p> : expenses.length === 0 ? <div className="empty-state"><b>No expenses recorded</b>Add your first expense to get started.</div> : expenses.map(expense => <ExpenseCard key={expense._id} expense={expense} groupId={group._id} onDelete={deleteExpense} disabled={deleting} />)}</div></section>
         </main></div>
     );

@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 // Register a new user
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
         // Check required fields
         if (
@@ -74,7 +74,8 @@ const registerUser = async (req, res) => {
             data: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                createdAt: user.createdAt
             }
         });
     } catch (error) {
@@ -97,7 +98,7 @@ const registerUser = async (req, res) => {
 // Log in an existing user
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
         if (
             typeof email !== "string" ||
@@ -156,7 +157,8 @@ const loginUser = async (req, res) => {
             data: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                createdAt: user.createdAt
             }
         });
     } catch (error) {

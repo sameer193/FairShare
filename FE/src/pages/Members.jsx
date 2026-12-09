@@ -55,7 +55,7 @@ function Members() {
             <div className="members-layout">
                 <section className="card members-card"><div className="members-card-head"><span className="members-icon" aria-hidden="true">＋</span><div><h2>Add members</h2><p>Add one name or several names separated by commas.</p></div></div>
                     <form className="members-add-row" onSubmit={addMember}><input id="member-name" placeholder="e.g. Aarav, Priya, Kabir" aria-label="Member names" value={name} onChange={e => setName(e.target.value)} required /><button className="btn-ghost" id="btn-add-member" disabled={loading}>Add members</button></form>
-                    <p className="members-description">Duplicate names are skipped automatically.</p><div className="error-msg" role="alert">{error}</div>{success && <p style={{ color: "var(--green)" }}>{success}</p>}
+                    <p className="members-description">Duplicate names are skipped automatically.</p><div className={`error-msg${error ? " show" : ""}`} role="alert">{error}</div>{success && <p style={{ color: "var(--green)" }}>{success}</p>}
                     <div className="members-tip"><strong>Tip:</strong> Members with existing expenses or payments can't be removed until their financial history is resolved.</div>
                 </section>
                 <section className="card members-card"><div className="members-list-heading"><div><h2>Current members ({group.members.length})</h2><p>Everyone who can be included in this group's expenses.</p></div><span className="members-count-label">GROUP LIST</span></div>

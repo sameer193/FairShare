@@ -1,5 +1,6 @@
 const Expense = require("../models/Expense");
 const Group = require("../models/Group");
+const { toPaise, findCanonicalMember, validateExpenseParticipants } = require("./financeHelpers");
 
 // CREATE an expense
 
@@ -12,7 +13,7 @@ const createExpense = async (req, res) => {
             paidBy,
             splitType,
             participants
-        } = req.body;
+        } = req.body || {};
 
         // 1. Check required fields
         if (
@@ -40,25 +41,22 @@ const createExpense = async (req, res) => {
             });
         }
 
-        // 3. Validate amount
-        const numericAmount = Number(amount);
+        // 3. Validate amount and payer (preserving canonical casing from group.members)
+        const canonicalPayer = findCanonicalMember(group.members, paidBy);
 
-        // Verify that the payer belongs to this group
-        const validPayer = group.members.some(
-            member => member.toLowerCase() === paidBy.trim().toLowerCase()
-        );
-
-        if (!validPayer) {
+        if (!canonicalPayer) {
             return res.status(400).json({
                 success: false,
                 message: "Payer must be a member of this group."
             });
         }
 
-        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+        const amountPaise = toPaise(amount);
+
+        if (amountPaise === null || amountPaise <= 0) {
             return res.status(400).json({
                 success: false,
-                message: "Amount must be a number greater than zero."
+                message: "Amount must be a positive number with up to two decimal places."
             });
         }
 
@@ -73,7 +71,7 @@ const createExpense = async (req, res) => {
             });
         }
 
-        // 5. Validate participants
+        // 5. Validate participants belong to group, are unique, and sum to expense amount
         if (
             participants !== undefined &&
             !Array.isArray(participants)
@@ -84,50 +82,24 @@ const createExpense = async (req, res) => {
             });
         }
 
-        const participantList = participants || [];
+        const { participants: normalizedParticipants, error: participantError } =
+            validateExpenseParticipants(group.members, amountPaise, participants || []);
 
-        // Ensure every participant belongs to this group
-        for (const participant of participantList) {
-            if (
-                !participant ||
-                typeof participant.memberId !== "string" ||
-                !participant.memberId.trim() ||
-                participant.shareAmount === undefined ||
-                participant.shareAmount === null ||
-                participant.shareAmount === "" ||
-                !Number.isFinite(Number(participant.shareAmount)) ||
-                Number(participant.shareAmount) < 0
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Each participant must have a valid member ID and non-negative share amount."
-                });
-            }
-
-            const validMember = group.members.some(
-                member =>
-                    member.toLowerCase() === participant.memberId.trim().toLowerCase()
-            );
-
-            if (!validMember) {
-                return res.status(400).json({
-                    success: false,
-                    message: `Participant "${participant.memberId}" is not a member of this group.`
-                });
-            }
+        if (participantError) {
+            return res.status(400).json({
+                success: false,
+                message: participantError
+            });
         }
 
         // 6. Create the expense
         const expense = await Expense.create({
-            groupId: groupId.trim(),
+            groupId: group._id.toString(),
             description: description.trim(),
-            amount: numericAmount,
-            paidBy: paidBy.trim(),
+            amount: amountPaise / 100,
+            paidBy: canonicalPayer,
             splitType: selectedSplitType,
-            participants: participantList.map(participant => ({
-                memberId: participant.memberId.trim(),
-                shareAmount: Number(participant.shareAmount)
-            }))
+            participants: normalizedParticipants
         });
 
         // 7. Return success response
@@ -293,9 +265,11 @@ const updateExpense = async (req, res) => {
 
         const updates = {};
 
+        const body = req.body || {};
+
         for (const field of allowedFields) {
-            if (req.body[field] !== undefined) {
-                updates[field] = req.body[field];
+            if (body[field] !== undefined) {
+                updates[field] = body[field];
             }
         }
 
@@ -322,20 +296,22 @@ const updateExpense = async (req, res) => {
         }
 
         // Validate amount
+        let targetAmountPaise = Math.round(Number(expense.amount) * 100);
         if (updates.amount !== undefined) {
-            const amount = Number(updates.amount);
+            const parsedAmount = toPaise(updates.amount);
 
-            if (!Number.isFinite(amount) || amount <= 0) {
+            if (parsedAmount === null || parsedAmount <= 0) {
                 return res.status(400).json({
                     success: false,
-                    message: "Amount must be greater than zero."
+                    message: "Amount must be a positive number with up to two decimal places."
                 });
             }
 
-            updates.amount = amount;
+            targetAmountPaise = parsedAmount;
+            updates.amount = parsedAmount / 100;
         }
 
-        // Validate payer
+        // Validate payer belongs to group and store canonical casing
         if (updates.paidBy !== undefined) {
             if (
                 typeof updates.paidBy !== "string" ||
@@ -347,7 +323,15 @@ const updateExpense = async (req, res) => {
                 });
             }
 
-            updates.paidBy = updates.paidBy.trim();
+            const canonicalPayer = findCanonicalMember(group.members, updates.paidBy);
+            if (!canonicalPayer) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Payer must be a member of this group."
+                });
+            }
+
+            updates.paidBy = canonicalPayer;
         }
 
         // Validate split type
@@ -362,41 +346,38 @@ const updateExpense = async (req, res) => {
             }
         }
 
-        // Validate participants
-        if (updates.participants !== undefined) {
-            if (!Array.isArray(updates.participants)) {
+        // Validate participants and share sum consistency whenever amount or participants change
+        if (updates.participants !== undefined && !Array.isArray(updates.participants)) {
+            return res.status(400).json({
+                success: false,
+                message: "Participants must be an array."
+            });
+        }
+
+        if (updates.participants !== undefined || updates.amount !== undefined) {
+            const targetParticipants = updates.participants !== undefined
+                ? updates.participants
+                : expense.participants;
+
+            const { participants: normalizedParticipants, error: participantError } =
+                validateExpenseParticipants(group.members, targetAmountPaise, targetParticipants);
+
+            if (participantError) {
                 return res.status(400).json({
                     success: false,
-                    message: "Participants must be an array."
+                    message: participantError
                 });
             }
 
-            for (const participant of updates.participants) {
-                if (
-                    !participant ||
-                    typeof participant.memberId !== "string" ||
-                    !participant.memberId.trim() ||
-                    participant.shareAmount === undefined ||
-                    participant.shareAmount === null ||
-                    participant.shareAmount === "" ||
-                    !Number.isFinite(Number(participant.shareAmount)) ||
-                    Number(participant.shareAmount) < 0
-                ) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "Invalid participant details."
-                    });
-                }
-            }
-
-            updates.participants = updates.participants.map(participant => ({
-                memberId: participant.memberId.trim(),
-                shareAmount: Number(participant.shareAmount)
-            }));
+            updates.participants = normalizedParticipants;
         }
 
-        // Apply the update
-        Object.assign(expense, updates);
+        // Apply the update field by field
+        if (updates.description !== undefined) expense.description = updates.description;
+        if (updates.amount !== undefined) expense.amount = updates.amount;
+        if (updates.paidBy !== undefined) expense.paidBy = updates.paidBy;
+        if (updates.splitType !== undefined) expense.splitType = updates.splitType;
+        if (updates.participants !== undefined) expense.participants = updates.participants;
         await expense.save();
 
         return res.status(200).json({

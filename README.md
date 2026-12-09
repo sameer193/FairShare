@@ -21,11 +21,12 @@
 
 **FairShare** is a full-stack MERN group expense tracker and debt-settlement optimizer. It records shared expenses, computes exact net balances in **integer paise** (`1 INR = 100 paise`) to prevent floating-point drift, and reduces debt settlement to at most `n - 1` practical payments using an `O(n log n)` **greedy max-debtor / max-creditor matching algorithm**.
 
-| Edition | Folders | Frontend | Backend / Storage | Role |
-| --- | --- | --- | --- | --- |
-| **Phase 1 Prototype** | [`CE1/`](./CE1) | HTML5, CSS3, ES6 JS | `localStorage` & `sessionStorage` | Zero-server browser demo |
-| **Phase 2 Full-Stack** | [`frontend/`](./frontend) + [`backend/`](./backend) | Multi-page HTML, CSS, Vanilla JS | Express 5 + MongoDB | Original full-stack app |
-| **Final Evaluation** | [`FE/`](./FE) + [`CE2/`](./CE2) | React 19, Vite 8, Router 7, Axios, Tailwind v4 | MVC Express 5 + MongoDB | Active production-structured SPA |
+| Module / Folder | Role | Stack | Storage / API |
+| --- | --- | --- | --- |
+| [`CE1/`](./CE1) | Phase 1 Prototype | HTML5, CSS3, ES6 JS | `localStorage` & `sessionStorage` (offline) |
+| [`CE2/`](./CE2) | MVC Backend API | Node.js, Express 5, Mongoose 9 | MongoDB + JWT Auth |
+| [`FE/`](./FE) | Final React Frontend | React 19, Vite 8, Router 7, Axios, Tailwind v4 | Connects to `CE2/` REST API |
+| [`docs/`](./docs) | Documentation Media | Static PNG / JPG captures | Showcase screenshots embedded in `README` |
 
 ---
 
@@ -145,16 +146,14 @@ flowchart TB
 
     subgraph Frontends["Frontend Clients"]
         FE["React 19 SPA (FE/ :5173)"]
-        Legacy["Vanilla Multi-Page UI (frontend/)"]
         CE1["Offline Prototype (CE1/)"]
     end
 
     Browser --> FE
-    Browser --> Legacy
     Browser --> CE1
     CE1 --> Storage["localStorage + sessionStorage"]
 
-    subgraph API["Express 5 REST API (CE2/ & backend/ :5000)"]
+    subgraph API["Express 5 REST API (CE2/ :5000)"]
         Auth["/api/auth · /api/health"]
         Protect["JWT protect() Middleware"]
         Logic["Groups · Members · Expenses · Settlements"]
@@ -162,7 +161,6 @@ flowchart TB
 
     FE -->|"Axios + Bearer JWT"| Auth
     FE -->|"Axios + Bearer JWT"| Protect
-    Legacy -->|"Fetch + Bearer JWT"| Protect
     Protect --> Logic
 
     Auth --> DB[("MongoDB via Mongoose 9")]
@@ -241,12 +239,10 @@ sequenceDiagram
 
 ```text
 FairShare/
-├── FE/                 # React 19 + Vite SPA (App.jsx, layouts/, pages/, services/, utils/calculations.js)
-├── CE2/                # MVC Express 5 + Mongoose 9 backend (config/, controllers/, middleware/, models/, routes/, server.js)
-├── backend/            # Original Express + Mongoose backend (identical codebase to CE2/)
-├── frontend/           # Original multi-page HTML/CSS/JS frontend (core.js + 10 HTML pages)
-├── CE1/                # Phase 1 standalone browser-only prototype (localStorage)
-└── docs/screenshots/   # Live app screenshots used in README
+├── CE1/                # Phase 1 standalone browser-only prototype (HTML/CSS/JS + localStorage)
+├── CE2/                # Final MVC Express 5 + Mongoose 9 backend (config/, controllers/, middleware/, models/, routes/, server.js)
+├── FE/                 # Final React 19 + Vite SPA (App.jsx, layouts/, pages/, services/, utils/calculations.js)
+└── docs/               # Documentation assets (screenshots/ for README showcase)
 ```
 
 </details>
@@ -258,7 +254,8 @@ FairShare/
 | Layer | Technologies |
 | --- | --- |
 | **Frontend (`FE/`)** | React `19.3`, Vite `8.4`, React Router `7.18`, Axios `1.22`, Tailwind CSS `4.3`, Lucide React `1.89` |
-| **Backend (`CE2/`, `backend/`)** | Node.js, Express `5.3`, Mongoose `9.11`, `jsonwebtoken` `9.0`, `bcryptjs` `3.0`, `cors`, `dotenv` |
+| **Backend (`CE2/`)** | Node.js, Express `5.3`, Mongoose `9.11`, `jsonwebtoken` `9.0`, `bcryptjs` `3.0`, `cors`, `dotenv` |
+| **Prototype & Media (`CE1/`, `docs/`)** | HTML5, CSS3, Vanilla JS (`localStorage`), Mermaid Diagrams & UI Screenshots |
 | **Database & Tooling** | MongoDB / MongoDB Atlas, ESLint `10.15`, Nodemon `3.1`, Git, GitHub |
 
 ---
@@ -316,7 +313,7 @@ FairShare/
   npm run dev
   ```
 - **3. Open & Verify:** Visit `http://localhost:5173/` (Backend health: `http://localhost:5000/api/health`). Run `npm run lint` and `npm run build` inside `FE/` for verification.
-- **Legacy Editions:** Open [`CE1/index.html`](./CE1/index.html) directly with Live Server (offline `localStorage`), or serve [`frontend/index.html`](./frontend/index.html) locally.
+- **CE1 Offline Prototype:** Open [`CE1/index.html`](./CE1/index.html) directly with Live Server or any static server (zero backend required; uses `localStorage`).
 
 ---
 

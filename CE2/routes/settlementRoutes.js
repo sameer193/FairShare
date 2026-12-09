@@ -4,6 +4,12 @@ const router = express.Router();
 
 const Settlement = require("../models/Settlement");
 const Group = require("../models/Group");
+const Expense = require("../models/Expense");
+const {
+    toPaise,
+    findCanonicalMember,
+    calculateGroupBalancesPaise
+} = require("../controllers/financeHelpers");
 
 // Get settlements for the logged-in user's group.
 router.get("/", async function (req, res) {
@@ -39,9 +45,10 @@ router.get("/", async function (req, res) {
             data: settlements
         });
     } catch (error) {
-        res.status(500).json({
+        const status = error.name === "CastError" ? 400 : 500;
+        res.status(status).json({
             success: false,
-            message: "Could not load settlements."
+            message: status === 400 ? "Invalid group ID." : "Could not load settlements."
         });
     }
 });
@@ -49,10 +56,16 @@ router.get("/", async function (req, res) {
 // Record a settlement payment.
 router.post("/", async function (req, res) {
     try {
-        const { groupId, from, to, amount, note } = req.body;
+        const { groupId, from, to, amount, note } = req.body || {};
+        const amountPaise = toPaise(amount);
 
-        if (!groupId || !from || !to || from === to ||
-            !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+        if (
+            typeof groupId !== "string" || !groupId.trim() ||
+            typeof from !== "string" || !from.trim() ||
+            typeof to !== "string" || !to.trim() ||
+            from.trim().toLowerCase() === to.trim().toLowerCase() ||
+            amountPaise === null || amountPaise <= 0
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Provide a group, two different members, and a valid amount."
@@ -60,7 +73,7 @@ router.post("/", async function (req, res) {
         }
 
         const group = await Group.findOne({
-            _id: groupId,
+            _id: groupId.trim(),
             createdBy: req.user.userId
         });
 
@@ -71,19 +84,37 @@ router.post("/", async function (req, res) {
             });
         }
 
-        if (!group.members.includes(from) || !group.members.includes(to)) {
+        const canonicalFrom = findCanonicalMember(group.members, from);
+        const canonicalTo = findCanonicalMember(group.members, to);
+
+        if (!canonicalFrom || !canonicalTo || canonicalFrom.toLowerCase() === canonicalTo.toLowerCase()) {
             return res.status(400).json({
                 success: false,
                 message: "Both members must belong to this group."
             });
         }
 
+        const idStr = group._id.toString();
+        const expenses = await Expense.find({ groupId: idStr });
+        const existingSettlements = await Settlement.find({ groupId: idStr });
+
+        const balances = calculateGroupBalancesPaise(group.members, expenses, existingSettlements);
+        const senderBalance = balances[canonicalFrom] || 0;
+        const receiverBalance = balances[canonicalTo] || 0;
+
+        if (senderBalance >= 0 || receiverBalance <= 0 || amountPaise > Math.min(-senderBalance, receiverBalance)) {
+            return res.status(400).json({
+                success: false,
+                message: "Payment cannot exceed the outstanding debt or credit."
+            });
+        }
+
         const settlement = await Settlement.create({
-            groupId: group._id.toString(),
-            from,
-            to,
-            amount: Number(Number(amount).toFixed(2)),
-            note: note || ""
+            groupId: idStr,
+            from: canonicalFrom,
+            to: canonicalTo,
+            amount: amountPaise / 100,
+            note: typeof note === "string" ? note.trim() : ""
         });
 
         res.status(201).json({
@@ -92,9 +123,10 @@ router.post("/", async function (req, res) {
             data: settlement
         });
     } catch (error) {
-        res.status(500).json({
+        const status = error.name === "CastError" ? 400 : 500;
+        res.status(status).json({
             success: false,
-            message: "Could not record settlement."
+            message: status === 400 ? "Invalid group ID." : "Could not record settlement."
         });
     }
 });
@@ -140,9 +172,10 @@ router.delete("/:id", async function (req, res) {
             message: "Settlement removed successfully."
         });
     } catch (error) {
-        res.status(500).json({
+        const status = error.name === "CastError" ? 400 : 500;
+        res.status(status).json({
             success: false,
-            message: "Could not delete settlement."
+            message: status === 400 ? "Invalid settlement or group ID." : "Could not delete settlement."
         });
     }
 });

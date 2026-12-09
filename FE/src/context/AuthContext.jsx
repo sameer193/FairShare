@@ -2,21 +2,35 @@ import { useState } from "react";
 import { AuthContext } from "./useAuth";
 import api from "../services/api";
 
+function readStoredAuth() {
+    try {
+        const rawUser = JSON.parse(localStorage.getItem("fairshare_user"));
+        const rawToken = localStorage.getItem("fairshare_token");
+
+        if (
+            rawUser &&
+            typeof rawUser.name === "string" &&
+            typeof rawUser.email === "string" &&
+            rawToken &&
+            rawToken !== "undefined" &&
+            rawToken !== "null"
+        ) {
+            return { user: rawUser, token: rawToken };
+        }
+    } catch {
+        // Ignore invalid localStorage data and reset session below
+    }
+
+    localStorage.removeItem("fairshare_user");
+    localStorage.removeItem("fairshare_token");
+    return { user: null, token: null };
+}
+
 export function AuthProvider({ children }) {
 
-    const [user, setUser] = useState(() => {
-        try {
-            return JSON.parse(
-                localStorage.getItem("fairshare_user")
-            );
-        } catch {
-            return null;
-        }
-    });
-
-    const [token, setToken] = useState(
-        localStorage.getItem("fairshare_token")
-    );
+    const initialAuth = readStoredAuth();
+    const [user, setUser] = useState(initialAuth.user);
+    const [token, setToken] = useState(initialAuth.token);
 
     const login = async (email, password) => {
 

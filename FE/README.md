@@ -27,13 +27,9 @@ FairShare is a MERN-stack group expense management application developed as a un
 
 ```text
 FairShare/
-├── frontend/          # Original vanilla JavaScript frontend
-├── backend/           # Original API with local database configuration
-├── CE1/               # Academic snapshot of the original project
-│   ├── frontend/
-│   └── backend/
-├── CE2/               # MVC-style backend submission
-├── FE/                # Final React frontend
+├── CE1/               # Phase 1 standalone HTML/CSS/JS prototype (localStorage)
+├── CE2/               # MVC Express + Mongoose backend API
+├── FE/                # Final React + Vite frontend
 │   ├── src/
 │   │   ├── components/
 │   │   ├── context/
@@ -45,11 +41,12 @@ FairShare/
 │   │   ├── main.jsx
 │   │   └── index.css
 │   └── package.json
+├── docs/              # Documentation assets and screenshots
 ├── .gitignore
 └── README.md
 ```
 
-The original root folders are retained to avoid disrupting existing deployment paths. CE1 and CE2 are academic copies of the original implementation; FE is its React conversion. The professional FairShare 2.0 work is maintained separately on the `sameer` branch.
+The repository contains four top-level folders (`CE1`, `CE2`, `FE`, and `docs`). CE1 is the standalone Phase 1 prototype, CE2 is the MVC Express backend, and FE is the final React frontend.
 
 ## Run locally
 
@@ -79,8 +76,6 @@ Backend: `http://localhost:5000`
 
 Health endpoint: `http://localhost:5000/api/health`
 
-You can alternatively run the equivalent root `backend/` folder using its own `.env`. Run only one backend on port 5000.
-
 ### 2. Start the React frontend (FE)
 
 ```bash
@@ -109,9 +104,9 @@ npm run build
 
 The production build is generated in `FE/dist/`.
 
-### Run the CE1 frontend
+### Run the CE1 prototype
 
-Open `CE1/frontend/index.html` with a local web server such as VS Code Live Server. Its original `core.js` uses a configured remote API URL. For a local demonstration, set `API_BASE_URL` in that copy to `http://localhost:5000/api` and start a compatible backend from the instructions above. The original root frontend is left unchanged.
+Open `CE1/index.html` with a local web server such as VS Code Live Server. CE1 stores users, groups, expenses, and settlements directly in `localStorage` and `sessionStorage` without requiring a backend server.
 
 ## Application architecture
 
