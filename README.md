@@ -11,9 +11,21 @@
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-v4-2fa37c?style=for-the-badge&logo=tailwindcss&logoColor=white)](./FE)
 [![Auth](https://img.shields.io/badge/Auth-JWT_%2B_bcryptjs-12664f?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](./CE2)
 
-[Overview](#overview) • [Live Screenshots](#live-app-showcase) • [Features](#key-features) • [Charts & Algorithm](#greedy-settlement-algorithm--charts) • [Architecture](#system-architecture) • [API](#rest-api-reference) • [Run Locally](#run-locally)
+[![Live App](https://img.shields.io/badge/Live_App-Vercel-12664f?style=for-the-badge&logo=vercel&logoColor=white)](https://fair-share-rho-one.vercel.app/)
+[![Live API](https://img.shields.io/badge/Backend_API-Render-0f3d30?style=for-the-badge&logo=render&logoColor=white)](https://fairshare-backend-orkq.onrender.com)
+
+[Live Deployment](#live-deployment) • [Overview](#overview) • [Live Screenshots](#live-app-showcase) • [Features](#key-features) • [Charts & Algorithm](#greedy-settlement-algorithm--charts) • [Architecture](#system-architecture) • [API](#rest-api-reference) • [Run Locally](#run-locally)
 
 </div>
+
+---
+
+## Live Deployment
+
+| Service | Platform | Live URL |
+| --- | --- | --- |
+| **Frontend Web App (`FE/`)** | Vercel | [**`https://fair-share-rho-one.vercel.app/`**](https://fair-share-rho-one.vercel.app/) |
+| **Backend REST API (`CE2/`)** | Render | [`https://fairshare-backend-orkq.onrender.com`](https://fairshare-backend-orkq.onrender.com) ([Health Check](https://fairshare-backend-orkq.onrender.com/api/health)) |
 
 ---
 
